@@ -24,28 +24,30 @@ const download = async ({ key, base, fetchSource }) => {
   return JSON.stringify({ maps });
 };
 
-// 501 without a key; 502 when CWA never gave a usable answer. A failure keeps the last answer and retries in five minutes.
+// 501 without a key; 502 when CWA never gave a usable answer. Any failure keeps the last answer and retries in five
+// minutes, also before the first usable answer, so a CWA outage costs four requests per five minutes, not per phone.
 export const serveRainMap = async (context) => {
   if (!context.key) return { status: 501 };
   const kept = await context.store.kept();
-  if (kept !== null && context.now - kept.checkedAt < REVALIDATE_SECONDS) return { status: 200, body: kept.body };
+  const answer = kept !== null && kept.body !== '' ? { status: 200, body: kept.body } : { status: 502 };
+  if (kept !== null && context.now - kept.checkedAt < REVALIDATE_SECONDS) return answer;
   const body = await download(context).catch(() => null);
   if (body !== null) {
     await context.store.replace(body, context.now);
     return { status: 200, body };
   }
-  if (kept === null) return { status: 502 };
-  await context.store.checked(context.now - REVALIDATE_SECONDS + RETRY_SECONDS);
-  return { status: 200, body: kept.body };
+  await context.store.failed(context.now - REVALIDATE_SECONDS + RETRY_SECONDS);
+  return answer;
 };
 
-// D1 table from migrations/0003_rain_map.sql: one row.
+// D1 table from migrations/0003_rain_map.sql: one row; an empty body means only failures so far.
 export const d1RainMapStore = (db) => ({
   kept: async () => {
     const row = await db.prepare('SELECT body, checked_at FROM rain_map WHERE id = 1').first();
     return row === null ? null : { body: row.body, checkedAt: row.checked_at };
   },
-  checked: (at) => db.prepare('UPDATE rain_map SET checked_at = ? WHERE id = 1').bind(at).run(),
+  failed: (at) => db.prepare(`INSERT INTO rain_map (id, body, checked_at) VALUES (1, '', ?)
+    ON CONFLICT (id) DO UPDATE SET checked_at = excluded.checked_at`).bind(at).run(),
   replace: (body, at) => db.prepare(`INSERT INTO rain_map (id, body, checked_at) VALUES (1, ?, ?)
     ON CONFLICT (id) DO UPDATE SET body = excluded.body, checked_at = excluded.checked_at`).bind(body, at).run(),
 });

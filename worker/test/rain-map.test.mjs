@@ -13,7 +13,7 @@ const memoryStore = () => {
   return {
     state,
     kept: async () => state.kept,
-    checked: async (at) => { if (state.kept !== null) state.kept = { ...state.kept, checkedAt: at }; },
+    failed: async (at) => { state.kept = { body: state.kept?.body ?? '', checkedAt: at }; },
     replace: async (body, at) => { state.kept = { body, checkedAt: at }; },
   };
 };
@@ -75,6 +75,16 @@ for (const [failure, answer] of [
     assert.equal(cwa.calls.length, 8);
   });
 }
+
+test('before any usable answer a failure also waits five minutes', async () => {
+  const store = memoryStore();
+  const cwa = fakeCwa({ 'F-C0035-015': { status: 503 } });
+  assert.equal((await serveRainMap(context(store, cwa, 1000))).status, 502);
+  assert.equal((await serveRainMap(context(store, cwa, 1000 + RETRY_SECONDS - 1))).status, 502);
+  assert.equal(cwa.calls.length, 4, 'no retry before five minutes');
+  await serveRainMap(context(store, cwa, 1000 + RETRY_SECONDS));
+  assert.equal(cwa.calls.length, 8);
+});
 
 test('refusals: no key, and CWA never answered', async () => {
   assert.equal((await serveRainMap(context(memoryStore(), fakeCwa(), 1000, ''))).status, 501);
