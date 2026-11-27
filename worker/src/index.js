@@ -1,6 +1,7 @@
 // Hiking Tracker live report relay, live-report-v1 §5. Stores sealed envelopes under random ids and never decrypts.
 import { LIMITS, clampExpiry, emptyDevice, isMailboxId, isShortId, merge, readPost, sortedChunks, tooLarge } from './protocol.js';
 import { d1WeatherStore, serveWeather } from './weather.js';
+import { d1RainMapStore, serveRainMap } from './rain-map.js';
 
 const CWA_BASE = 'https://opendata.cwa.gov.tw';
 
@@ -82,6 +83,20 @@ const weather = async (env, pointId, now) => {
     : refuse(result.status);
 };
 
+// rain-map-v1: nothing arrives but the request itself.
+const rainMap = async (env, now) => {
+  const result = await serveRainMap({
+    key: env.CWA_KEY,
+    base: env.CWA_BASE ?? CWA_BASE,
+    store: d1RainMapStore(env.DB),
+    fetchSource: (url, headers) => fetch(url, { headers: { 'user-agent': 'ht-live-relay', ...headers } }),
+    now,
+  });
+  return result.status === 200
+    ? new Response(result.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*' } })
+    : refuse(result.status);
+};
+
 export default {
   async fetch(request, env) {
     const now = nowSeconds();
@@ -97,6 +112,9 @@ export default {
     }
     if (request.method === 'GET' && parts.length === 4 && parts[0] === 'weather' && parts[1] === 'v1' && parts[2] === 'mountain') {
       return weather(env, parts[3], now);
+    }
+    if (request.method === 'GET' && parts.length === 3 && parts[0] === 'weather' && parts[1] === 'v1' && parts[2] === 'rain-map') {
+      return rainMap(env, now);
     }
     return refuse(404);
   },

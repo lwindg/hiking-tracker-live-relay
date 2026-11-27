@@ -23,6 +23,15 @@
       ]
     },
     {
+      "name": "the rain map names CWA's four maps (rain-map-v1 §2)",
+      "steps": [
+        { "method": "GET", "path": "/weather/v1/rain-map",
+          "expect": { "status": 200, "headers": { "access-control-allow-origin": "*" },
+            "json": { "maps": [ { "dataset": "F-C0035-015" }, { "dataset": "F-C0035-017" }, { "dataset": "F-C0035-023" },
+              { "dataset": "F-C0035-024", "url": "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Forecast/F-C0035-024.png" } ] } } }
+      ]
+    },
+    {
       "name": "a point the file does not have is 404",
       "steps": [ { "method": "GET", "path": "/weather/v1/mountain/D999", "expect": { "status": 404 } } ]
     },

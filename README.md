@@ -87,16 +87,22 @@ Without the key the route answers 501. The Worker downloads the file at most onc
 304), slices it into one row per point in D1 and answers phones from there. A request carries only the point id. The
 data is CWA's and must be credited as "提供機關：交通部中央氣象署" wherever it is shown.
 
+`GET /weather/v1/rain-map` names CWA's four 12-hour quantitative precipitation maps for the next 48 hours (open data
+`F-C0035-015`, `-017`, `-023`, `-024`): each entry is the dataset, when CWA sent it and the public image URL. The images
+need no key, so phones download them from CWA directly and they never pass through the Worker. It uses the same key,
+the same hourly check and five-minute retry, and its own D1 table (migration `0003_rain_map.sql`).
+
 For local work, `node conformance/fake-cwa.mjs` stands in for CWA on port 8799; start the Worker with
 `npx wrangler dev --local --var CWA_KEY:test-key --var CWA_BASE:http://localhost:8799`, then run
-`node conformance/run.mjs http://localhost:8787 --cases weather-cases.json`. `node --test test/weather.test.mjs` in
-`worker/` runs the unit tests.
+`node conformance/run.mjs http://localhost:8787 --cases weather-cases.json`. `node --test test/weather.test.mjs
+test/rain-map.test.mjs` in `worker/` runs the unit tests.
 
 ## Privacy and limits
 
 - Stored: mailbox id, member slot id, device id (all random), sealed envelopes, receive times, the mailbox expiry.
 - Never stored: names, phone numbers, plan contents, or any readable position.
-- Weather: the stored CWA forecast per point and the time of the last check. Weather requests are not logged.
+- Weather: the stored CWA forecast per point, the rain map URLs, and the time of the last check. Weather requests are
+  not logged.
 - Anyone holding a plan file can read that plan's reports, and could also write fake ones. Share plan files only
   with members and guardians.
 - Limits per request and per day are listed in [`PROTOCOL.md`](PROTOCOL.md), §5.

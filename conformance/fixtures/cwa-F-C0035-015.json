@@ -1,0 +1,18 @@
+{
+ "cwaopendata": {
+  "@xmlns": "urn:cwa:gov:tw:cwacommon:0.1",
+  "Identifier": "64594704-ea41-11f1-945d-0242ac110005",
+  "Sender": "weather@cwa.gov.tw",
+  "Sent": "2026-11-27T17:03:20+08:00",
+  "Status": "Actual",
+  "MsgType": "Issue",
+  "Dataid": "C0035-015",
+  "Dataset": {
+   "Resource": {
+    "ResourceDesc": "中文定量降水預報圖(I)",
+    "MimeType": "image/png",
+    "ProductURL": "https://cwaopendata.s3.ap-northeast-1.amazonaws.com/Forecast/F-C0035-015.png"
+   }
+  }
+ }
+}
