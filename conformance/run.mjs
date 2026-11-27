@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Runs live-relay/conformance/cases.json against a relay URL (live-report-v1 §5).
-// Usage: node run.mjs <baseUrl> [--relaxed-headers]     e.g. node run.mjs http://localhost:8787
+// Usage: node run.mjs <baseUrl> [--relaxed-headers] [--cases weather-cases.json]     e.g. node run.mjs http://localhost:8787
 // Exit code 0 only when every case that does not need a virtual clock passes. Each case uses fresh random ids.
 import { readFileSync } from 'node:fs';
 import { randomBytes } from 'node:crypto';
@@ -16,7 +16,8 @@ if (!/^https?:\/\/.+/.test(base)) {
 }
 
 const here = dirname(fileURLToPath(import.meta.url));
-const { cases } = JSON.parse(readFileSync(join(here, 'cases.json'), 'utf8'));
+const casesFile = process.argv.includes('--cases') ? process.argv[process.argv.indexOf('--cases') + 1] : 'cases.json';
+const { cases } = JSON.parse(readFileSync(join(here, casesFile), 'utf8'));
 const placeholder = /\{(mb2?|slot2?|dev(?::\d+|:i|2)?|now(?:[+-]\d+)?|i|rep:([^:}]+):(\d+))\}/g;
 const base64url = (bytes) => randomBytes(bytes).toString('base64url');
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));

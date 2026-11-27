@@ -73,10 +73,30 @@ in the app's own tests.
 For local work, `npm run dev` in `worker/` serves the Worker on port 8787 with a local D1, and
 `node apps-script/local-harness.mjs` serves `Code.gs` on port 8788 with in-memory stand-ins for Drive.
 
+## Mountain weather (Cloudflare Workers only)
+
+The Worker also serves the app's trip plan weather: `GET /weather/v1/mountain/{pointId}` returns one point of the
+Central Weather Administration's one-week mountain forecast (open data `F-B0053-033`). The app always asks the
+project's own relay for weather, so a self-hosted relay does not need this. To turn it on for your own Worker:
+
+1. Register at <https://opendata.cwa.gov.tw/> (a free general member account) and copy the authorization key.
+2. In `worker/`: `npx wrangler secret put CWA_KEY` and paste the key, then
+   `npx wrangler d1 migrations apply ht-live-relay --remote`.
+
+Without the key the route answers 501. The Worker downloads the file at most once an hour (an unchanged file costs a
+304), slices it into one row per point in D1 and answers phones from there. A request carries only the point id. The
+data is CWA's and must be credited as "提供機關：交通部中央氣象署" wherever it is shown.
+
+For local work, `node conformance/fake-cwa.mjs` stands in for CWA on port 8799; start the Worker with
+`npx wrangler dev --local --var CWA_KEY:test-key --var CWA_BASE:http://localhost:8799`, then run
+`node conformance/run.mjs http://localhost:8787 --cases weather-cases.json`. `node --test test/weather.test.mjs` in
+`worker/` runs the unit tests.
+
 ## Privacy and limits
 
 - Stored: mailbox id, member slot id, device id (all random), sealed envelopes, receive times, the mailbox expiry.
 - Never stored: names, phone numbers, plan contents, or any readable position.
+- Weather: the stored CWA forecast per point and the time of the last check. Weather requests are not logged.
 - Anyone holding a plan file can read that plan's reports, and could also write fake ones. Share plan files only
   with members and guardians.
 - Limits per request and per day are listed in [`PROTOCOL.md`](PROTOCOL.md), §5.

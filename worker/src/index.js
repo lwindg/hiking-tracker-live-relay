@@ -1,5 +1,8 @@
 // Hiking Tracker live report relay, live-report-v1 §5. Stores sealed envelopes under random ids and never decrypts.
 import { LIMITS, clampExpiry, emptyDevice, isMailboxId, isShortId, merge, readPost, sortedChunks, tooLarge } from './protocol.js';
+import { d1WeatherStore, serveWeather } from './weather.js';
+
+const CWA_BASE = 'https://opendata.cwa.gov.tw';
 
 const json = (status, body, headers = {}) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
@@ -65,6 +68,20 @@ const write = async (db, mailboxId, slotId, deviceId, text, now) => {
   return json(200, { receivedAt: now });
 };
 
+// weather-relay-v1: only the point id arrives; nothing about the plan or the phone is read or logged.
+const weather = async (env, pointId, now) => {
+  const result = await serveWeather({
+    key: env.CWA_KEY,
+    base: env.CWA_BASE ?? CWA_BASE,
+    store: d1WeatherStore(env.DB),
+    fetchSource: (url, headers) => fetch(url, { headers: { 'user-agent': 'ht-live-relay', ...headers } }),
+    now,
+  }, pointId);
+  return result.status === 200
+    ? new Response(result.body, { status: 200, headers: { 'content-type': 'application/json; charset=utf-8', 'access-control-allow-origin': '*' } })
+    : refuse(result.status);
+};
+
 export default {
   async fetch(request, env) {
     const now = nowSeconds();
@@ -77,6 +94,9 @@ export default {
     }
     if (request.method === 'POST' && parts.length === 5 && parts[0] === 'v1' && parts[1] === 'm') {
       return write(env.DB, parts[2], parts[3], parts[4], await request.text(), now);
+    }
+    if (request.method === 'GET' && parts.length === 4 && parts[0] === 'weather' && parts[1] === 'v1' && parts[2] === 'mountain') {
+      return weather(env, parts[3], now);
     }
     return refuse(404);
   },
