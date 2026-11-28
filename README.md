@@ -87,6 +87,11 @@ Without the key the route answers 501. The Worker downloads the file at most onc
 304), slices it into one row per point in D1 and answers phones from there. A request carries only the point id. The
 data is CWA's and must be credited as "提供機關：交通部中央氣象署" wherever it is shown.
 
+`GET /weather/v1/township/{code}` returns one township of CWA's one-week township forecast. `code` is the 8-digit
+township code (the MOI `TOWNCODE`, which CWA calls `Geocode`); its first five digits name the county, whose file
+(`F-D0047-003`, `-007`, … `-087`, one per county) is checked and sliced the same way, with its own row in
+`weather_source`. An unknown county answers 404 without asking CWA. No new migration is needed.
+
 `GET /weather/v1/rain-map` names CWA's four 12-hour quantitative precipitation maps for the next 48 hours (open data
 `F-C0035-015`, `-017`, `-023`, `-024`): each entry is the dataset, when CWA sent it and the public image URL. The images
 need no key, so phones download them from CWA directly and they never pass through the Worker. It uses the same key,

@@ -1,0 +1,3450 @@
+{
+ "cwaopendata": {
+  "@xmlns": "urn:cwa:gov:tw:cwacommon:0.1",
+  "Identifier": "81622ca7-2a35-4a33-a02a-03c1dfd79e08",
+  "Sender": "weather@cwa.gov.tw",
+  "Sent": "2026-11-28T17:11:23+08:00",
+  "Status": "Actual",
+  "Scope": "Public",
+  "MsgType": "Issue",
+  "Dataid": "D0047-011",
+  "Source": "MFC",
+  "Dataset": {
+   "DatasetInfo": {
+    "DatasetDescription": "臺灣各縣市鄉鎮未來1週逐12小時天氣預報",
+    "DatasetLanguage": "zh-TW",
+    "DataValueInfo": {
+     "Temperature": {
+      "@description": "平均溫度",
+      "@unit": "攝氏度"
+     },
+     "DewPoint": {
+      "@description": "平均露點溫度",
+      "@unit": "攝氏度"
+     },
+     "MaxTemperature": {
+      "@description": "最高溫度",
+      "@unit": "攝氏度"
+     },
+     "MinTemperature": {
+      "@description": "最低溫度",
+      "@unit": "攝氏度"
+     },
+     "MaxApparentTemperature": {
+      "@description": "最高體感溫度",
+      "@unit": "攝氏度"
+     },
+     "MinApparentTemperature": {
+      "@description": "最低體感溫度",
+      "@unit": "攝氏度"
+     },
+     "MaxComfortIndex": {
+      "@description": "最大舒適度指數",
+      "@unit": "NA"
+     },
+     "MaxComfortIndexDescription": {
+      "@description": "最大舒適度指數描述",
+      "@unit": "NA"
+     },
+     "MinComfortIndex": {
+      "@description": "最小舒適度指數",
+      "@unit": "NA"
+     },
+     "MinComfortIndexDescription": {
+      "@description": "最小舒適度指數描述",
+      "@unit": "NA"
+     },
+     "RelativeHumidity": {
+      "@description": "平均相對濕度",
+      "@unit": "百分比"
+     },
+     "WindDirection": {
+      "@description": "風向",
+      "@unit": "8方位"
+     },
+     "WindSpeed": {
+      "@description": "風速",
+      "@unit": "公尺/秒"
+     },
+     "BeaufortScale": {
+      "@description": "蒲福風級",
+      "@unit": "蒲福風級"
+     },
+     "ProbabilityOfPrecipitation": {
+      "@description": "12小時降雨機率",
+      "@unit": "百分比"
+     },
+     "UVIndex": {
+      "@description": "紫外線指數",
+      "@unit": "NA"
+     },
+     "UVExposureLevel": {
+      "@description": "紫外線曝曬級數",
+      "@unit": "NA"
+     },
+     "Weather": {
+      "@description": "天氣現象",
+      "@unit": "NA"
+     },
+     "WeatherCode": {
+      "@description": "天氣現象代碼",
+      "@unit": "NA"
+     },
+     "WeatherDescription": {
+      "@description": "天氣預報綜合描述",
+      "@unit": "NA"
+     }
+    },
+    "IssueTime": "2026-11-28T17:00:00+08:00",
+    "ValidTime": {
+     "StartTime": "2026-11-28T18:00:00+08:00",
+     "EndTime": "2026-12-06T06:00:00+08:00"
+    },
+    "Update": "2026-11-28T17:11:23+08:00"
+   },
+   "Locations": {
+    "LocationsName": "新竹縣",
+    "Location": [
+     {
+      "LocationName": "尖石鄉",
+      "Geocode": "10004120",
+      "Latitude": "24.706998",
+      "Longitude": "121.193279",
+      "WeatherElement": [
+       {
+        "ElementName": "平均溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最高溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "23"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "25"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "26"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "26"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "25"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "19"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最低溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "10"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "10"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "15"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "15"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "平均露點溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "5"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "13"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "13"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "15"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "17"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "平均相對濕度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "64"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "73"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "90"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "75"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "91"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "79"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "92"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "82"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "90"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "83"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "90"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "84"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "93"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "87"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "94"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最高體感溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "25"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "28"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "29"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "29"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "28"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "21"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最低體感溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "7"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "7"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "9"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "9"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "18"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最大舒適度指數",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "13",
+           "MaxComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "19",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "14",
+           "MaxComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "20",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "16",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "22",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "18",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "19",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "19",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "19",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "19",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最小舒適度指數",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "11",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "11",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "11",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "11",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "13",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "13",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "15",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "15",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "16",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "16",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "16",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "16",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "16",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "16",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "17",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "風速",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "4",
+           "BeaufortScale": "3"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "4",
+           "BeaufortScale": "3"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "3",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "風向",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "偏東風"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東北風"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "西北風"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東北風"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "偏東風"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "12小時降雨機率",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "天氣現象",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "多雲時晴",
+           "WeatherCode": "03"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "多雲時晴",
+           "WeatherCode": "03"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "紫外線指數",
+        "Time": [
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "5",
+           "UVExposureLevel": "中量級"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "5",
+           "UVExposureLevel": "中量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "5",
+           "UVExposureLevel": "中量級"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "天氣預報綜合描述",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "多雲時晴。降雨機率0%。溫度攝氏10至13度。寒冷。偏東風 風速3級(每秒4公尺)。相對濕度64%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏10至21度。寒冷至稍有寒意。東北風 風速3級(每秒4公尺)。相對濕度73%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏11至14度。寒冷。東南風 風速2級(每秒3公尺)。相對濕度90%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏11至22度。寒冷至舒適。西北風 風速2級(每秒2公尺)。相對濕度75%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏13至16度。寒冷至稍有寒意。東南風 風速<= 1級(每秒1公尺)。相對濕度91%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏13至23度。寒冷至舒適。東南風 風速2級(每秒2公尺)。相對濕度79%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏15至18度。寒冷至稍有寒意。東南風 風速2級(每秒2公尺)。相對濕度92%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏15至25度。寒冷至舒適。東北風 風速<= 1級(每秒1公尺)。相對濕度82%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至19度。稍有寒意。東南風 風速<= 1級(每秒1公尺)。相對濕度90%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至26度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度83%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至19度。稍有寒意。東南風 風速<= 1級(每秒1公尺)。相對濕度90%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至26度。稍有寒意至舒適。偏東風 風速<= 1級(每秒1公尺)。相對濕度84%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "多雲時晴。溫度攝氏16至19度。稍有寒意。東南風 風速<= 1級(每秒1公尺)。相對濕度93%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏16至25度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度87%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至19度。稍有寒意。東南風 風速<= 1級(每秒1公尺)。相對濕度94%。"
+          }
+         }
+        ]
+       }
+      ]
+     },
+     {
+      "LocationName": "五峰鄉",
+      "Geocode": "10004130",
+      "Latitude": "24.633917",
+      "Longitude": "121.111359",
+      "WeatherElement": [
+       {
+        "ElementName": "平均溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "13"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "15"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "20"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "Temperature": "19"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最高溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "15"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "23"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "25"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "26"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "25"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "20"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "24"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MaxTemperature": "20"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最低溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MinTemperature": "18"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "平均露點溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "-3"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "15"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "13"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "16"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "DewPoint": "17"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "平均相對濕度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "36"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "72"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "87"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "81"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "87"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "78"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "87"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "79"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "88"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "81"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "87"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "85"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "91"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "87"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "RelativeHumidity": "91"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最高體感溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "12"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "21"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "23"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "18"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "25"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "20"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "28"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "29"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "23"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "28"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "22"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "27"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MaxApparentTemperature": "22"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最低體感溫度",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "7"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "7"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "11"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "14"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "17"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "20"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "19"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MinApparentTemperature": "19"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最大舒適度指數",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "14",
+           "MaxComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "20",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "15",
+           "MaxComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "21",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "17",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "22",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "19",
+           "MaxComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "20",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "20",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "20",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "24",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MaxComfortIndex": "20",
+           "MaxComfortIndexDescription": "舒適"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "最小舒適度指數",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "11",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "11",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "12",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "12",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "14",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "14",
+           "MinComfortIndexDescription": "寒冷"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "17",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "17",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "18",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "18",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "18",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "18",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "17",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "17",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "MinComfortIndex": "18",
+           "MinComfortIndexDescription": "稍有寒意"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "風速",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "4",
+           "BeaufortScale": "3"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "4",
+           "BeaufortScale": "3"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "2",
+           "BeaufortScale": "2"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "WindSpeed": "1",
+           "BeaufortScale": "<= 1"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "風向",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "偏東風"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "偏北風"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "西北風"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東北風"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "偏東風"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "西南風"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "WindDirection": "東南風"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "12小時降雨機率",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "0"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "ProbabilityOfPrecipitation": "-"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "天氣現象",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "多雲時晴",
+           "WeatherCode": "03"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "Weather": "晴時多雲",
+           "WeatherCode": "02"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "紫外線指數",
+        "Time": [
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "5",
+           "UVExposureLevel": "中量級"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "6",
+           "UVExposureLevel": "高量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "5",
+           "UVExposureLevel": "中量級"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "UVIndex": "5",
+           "UVExposureLevel": "中量級"
+          }
+         }
+        ]
+       },
+       {
+        "ElementName": "天氣預報綜合描述",
+        "Time": [
+         {
+          "StartTime": "2026-11-28T18:00:00+08:00",
+          "EndTime": "2026-11-29T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "多雲時晴。降雨機率0%。溫度攝氏11至14度。寒冷。偏東風 風速3級(每秒4公尺)。相對濕度36%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T06:00:00+08:00",
+          "EndTime": "2026-11-29T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏11至21度。寒冷至舒適。偏北風 風速3級(每秒4公尺)。相對濕度72%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-29T18:00:00+08:00",
+          "EndTime": "2026-11-30T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏12至15度。寒冷。東南風 風速2級(每秒2公尺)。相對濕度87%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T06:00:00+08:00",
+          "EndTime": "2026-11-30T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏12至22度。寒冷至舒適。西北風 風速2級(每秒2公尺)。相對濕度81%。"
+          }
+         },
+         {
+          "StartTime": "2026-11-30T18:00:00+08:00",
+          "EndTime": "2026-12-01T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏14至17度。寒冷至稍有寒意。東南風 風速<= 1級(每秒1公尺)。相對濕度87%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T06:00:00+08:00",
+          "EndTime": "2026-12-01T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏14至23度。寒冷至舒適。東南風 風速2級(每秒2公尺)。相對濕度78%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-01T18:00:00+08:00",
+          "EndTime": "2026-12-02T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。降雨機率0%。溫度攝氏17至19度。稍有寒意。東南風 風速2級(每秒2公尺)。相對濕度87%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T06:00:00+08:00",
+          "EndTime": "2026-12-02T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至25度。稍有寒意至舒適。東北風 風速<= 1級(每秒1公尺)。相對濕度79%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-02T18:00:00+08:00",
+          "EndTime": "2026-12-03T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏18至21度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度88%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T06:00:00+08:00",
+          "EndTime": "2026-12-03T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏18至26度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度81%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-03T18:00:00+08:00",
+          "EndTime": "2026-12-04T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏18至21度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度87%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T06:00:00+08:00",
+          "EndTime": "2026-12-04T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏18至25度。稍有寒意至舒適。偏東風 風速<= 1級(每秒1公尺)。相對濕度85%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-04T18:00:00+08:00",
+          "EndTime": "2026-12-05T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至20度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度91%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T06:00:00+08:00",
+          "EndTime": "2026-12-05T18:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏17至24度。稍有寒意至舒適。西南風 風速<= 1級(每秒1公尺)。相對濕度87%。"
+          }
+         },
+         {
+          "StartTime": "2026-12-05T18:00:00+08:00",
+          "EndTime": "2026-12-06T06:00:00+08:00",
+          "ElementValue": {
+           "WeatherDescription": "晴時多雲。溫度攝氏18至20度。稍有寒意至舒適。東南風 風速<= 1級(每秒1公尺)。相對濕度91%。"
+          }
+         }
+        ]
+       }
+      ]
+     }
+    ]
+   }
+  }
+ }
+}

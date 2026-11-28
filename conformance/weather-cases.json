@@ -1,5 +1,5 @@
 {
-  "about": "Trip plan weather relay conformance (weather-relay-v1 §2). Worker only: Apps Script has no weather route. Run with node run.mjs <baseUrl> --cases weather-cases.json against a Worker whose CWA_BASE points at fake-cwa.mjs and whose CWA_KEY is test-key.",
+  "about": "Trip plan weather relay conformance (weather-relay-v1 §2, weather-relay-township §1). Worker only: Apps Script has no weather route. Run with node run.mjs <baseUrl> --cases weather-cases.json against a Worker whose CWA_BASE points at fake-cwa.mjs and whose CWA_KEY is test-key.",
   "cases": [
     {
       "name": "a point returns the CWA envelope with only that location",
@@ -40,6 +40,34 @@
       "steps": [
         { "method": "GET", "path": "/weather/v1/mountain/d003", "expect": { "status": 400 } },
         { "method": "GET", "path": "/weather/v1/mountain/66000000", "expect": { "status": 400 } }
+      ]
+    },
+    {
+      "name": "a township returns its county file's envelope with only that township",
+      "steps": [
+        {
+          "method": "GET", "path": "/weather/v1/township/10004120",
+          "expect": {
+            "status": 200,
+            "headers": { "access-control-allow-origin": "*" },
+            "json": { "cwaopendata": { "Dataset": { "DatasetInfo": { "IssueTime": "2026-11-28T17:00:00+08:00" },
+              "Locations": { "Location": [ { "LocationName": "尖石鄉", "Geocode": "10004120" } ] } } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a township the county file does not have, or a county that is not one of the 22, is 404",
+      "steps": [
+        { "method": "GET", "path": "/weather/v1/township/10004999", "expect": { "status": 404 } },
+        { "method": "GET", "path": "/weather/v1/township/99999010", "expect": { "status": 404 } }
+      ]
+    },
+    {
+      "name": "a code that is not 8 digits is 400",
+      "steps": [
+        { "method": "GET", "path": "/weather/v1/township/1000412", "expect": { "status": 400 } },
+        { "method": "GET", "path": "/weather/v1/township/D0031000", "expect": { "status": 400 } }
       ]
     }
   ]

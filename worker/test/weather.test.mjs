@@ -3,21 +3,26 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { REVALIDATE_SECONDS, RETRY_SECONDS, serveWeather, slicePoints } from '../src/weather.js';
+import { COUNTY_DATASETS, REVALIDATE_SECONDS, RETRY_SECONDS, serveTownshipWeather, serveWeather, slicePoints, sliceTownships } from '../src/weather.js';
 
 const sample = readFileSync(fileURLToPath(new URL('../../conformance/fixtures/cwa-F-B0053-033-sample.json', import.meta.url)), 'utf8');
 
+const townshipSample = readFileSync(fileURLToPath(new URL('../../conformance/fixtures/cwa-F-D0047-011-sample.json', import.meta.url)), 'utf8');
+const townshipDatasets = JSON.parse(readFileSync(fileURLToPath(new URL('../../conformance/fixtures/cwa-township-datasets.json', import.meta.url)), 'utf8'));
+
+// One source row per dataset, like weather_source; `state.source` is the mountain file's.
 const memoryStore = () => {
-  const state = { source: null, points: new Map(), replaced: 0 };
+  const sources = new Map();
+  const state = { sources, points: new Map(), replaced: 0, get source() { return sources.get('F-B0053-033') ?? null; } };
   return {
     state,
-    source: async () => state.source,
-    checked: async (etag, at) => { if (state.source?.etag === etag) state.source = { etag, checkedAt: at }; },
+    source: async (dataset) => sources.get(dataset) ?? null,
+    checked: async (dataset, etag, at) => { if (sources.get(dataset)?.etag === etag) sources.set(dataset, { etag, checkedAt: at }); },
     point: async (id) => state.points.get(id) ?? null,
-    replace: async (etag, at, points) => {
+    replace: async (dataset, etag, at, points) => {
       state.replaced += 1;
       points.forEach(([id, body]) => state.points.set(id, body));
-      state.source = { etag, checkedAt: at };
+      sources.set(dataset, { etag, checkedAt: at });
     },
   };
 };
@@ -131,4 +136,65 @@ test('braces and escaped quotes inside text do not end the last point early', ()
   file.cwaopendata.Dataset.Locations.Location[6] = last;
   const sliced = slicePoints(JSON.stringify(file));
   assert.deepEqual(JSON.parse(sliced[6][1]), last);
+});
+
+test('a township comes back as its county file\'s envelope with only that township', async () => {
+  const store = memoryStore();
+  const cwa = fakeCwa([{ status: 200, etag: '"t"', body: townshipSample }]);
+  const result = await serveTownshipWeather(context(store, cwa, 1000), '10004120');
+  assert.equal(result.status, 200);
+  const dataset = JSON.parse(result.body).cwaopendata.Dataset;
+  assert.equal(dataset.DatasetInfo.IssueTime, '2026-11-28T17:00:00+08:00');
+  assert.deepEqual(dataset.Locations.Location, [JSON.parse(townshipSample).cwaopendata.Dataset.Locations.Location[0]]);
+  assert.equal(cwa.calls[0].url, 'https://cwa.example/fileapi/v1/opendataapi/F-D0047-011?Authorization=test-key&format=JSON');
+  assert.deepEqual([...store.state.points.keys()], ['10004120', '10004130'], 'one download fills the county');
+  assert.deepEqual(store.state.sources.get('F-D0047-011'), { etag: '"t"', checkedAt: 1000 });
+});
+
+test('each county file and the mountain file keep their own check', async () => {
+  const store = memoryStore();
+  const cwa = fakeCwa([{ status: 200, etag: '"t"', body: townshipSample }, { status: 200, etag: '"a"', body: sample },
+    { status: 200, etag: '"m"', body: townshipSample.replaceAll('10004120', '10005110') }]);
+  await serveTownshipWeather(context(store, cwa, 1000), '10004130');
+  assert.equal((await serveWeather(context(store, cwa, 1001), 'D003')).status, 200, 'a fresh county file does not stand in for the mountain file');
+  assert.equal((await serveTownshipWeather(context(store, cwa, 1002), '10005110')).status, 200);
+  assert.deepEqual(cwa.calls.map((c) => c.url.split('/').pop().split('?')[0]), ['F-D0047-011', 'F-B0053-033', 'F-D0047-015']);
+  assert.equal((await serveTownshipWeather(context(store, cwa, 1003), '10004120')).status, 200);
+  assert.equal(cwa.calls.length, 3, 'the 新竹縣 file is still fresh');
+});
+
+test('a county file is checked again after an hour with its own ETag', async () => {
+  const store = memoryStore();
+  const cwa = fakeCwa([{ status: 200, etag: '"t"', body: townshipSample }, { status: 304 }]);
+  await serveTownshipWeather(context(store, cwa, 1000), '10004120');
+  await serveTownshipWeather(context(store, cwa, 1000 + REVALIDATE_SECONDS), '10004120');
+  assert.deepEqual(cwa.calls[1].headers, { 'if-none-match': '"t"' });
+  assert.equal(store.state.replaced, 1);
+});
+
+test('township refusals: no key, a bad code, an unknown county, CWA never answered, an unknown township', async () => {
+  assert.equal((await serveTownshipWeather(context(memoryStore(), fakeCwa([]), 1000, ''), '10004120')).status, 501);
+  for (const bad of ['1000412', '100041200', 'D0031000', '1000412a']) {
+    assert.equal((await serveTownshipWeather(context(memoryStore(), fakeCwa([]), 1000), bad)).status, 400, bad);
+  }
+  const none = fakeCwa([]);
+  assert.equal((await serveTownshipWeather(context(memoryStore(), none, 1000), '99999010')).status, 404);
+  assert.equal(none.calls.length, 0, 'an unknown county never reaches CWA');
+  assert.equal((await serveTownshipWeather(context(memoryStore(), fakeCwa([{ status: 401 }]), 1000), '10004120')).status, 502);
+  assert.equal((await serveTownshipWeather(context(memoryStore(), fakeCwa([{ status: 200, etag: '"t"', body: townshipSample }]), 1000), '10004999')).status, 404);
+});
+
+test('every township code maps to the county file it came from', () => {
+  const wrong = Object.entries(townshipDatasets).filter(([code, dataset]) => COUNTY_DATASETS[code.slice(0, 5)] !== dataset);
+  assert.deepEqual(wrong, []);
+  assert.equal(Object.keys(townshipDatasets).length, 368);
+  assert.equal(new Set(Object.values(COUNTY_DATASETS)).size, 22);
+});
+
+test('township slicing matches a full parse whatever the spacing', () => {
+  for (const text of [townshipSample, JSON.stringify(JSON.parse(townshipSample))]) {
+    const sliced = sliceTownships(text);
+    assert.deepEqual(sliced.map(([id]) => id), ['10004120', '10004130']);
+    assert.deepEqual(sliced.map(([, location]) => JSON.parse(location)), JSON.parse(townshipSample).cwaopendata.Dataset.Locations.Location);
+  }
 });
