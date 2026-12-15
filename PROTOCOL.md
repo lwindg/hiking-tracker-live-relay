@@ -67,6 +67,7 @@ Only `GET` and `POST` (Google Apps Script web apps have no `PUT`). Every refusal
 |---|---|---|
 | `GET {base}/v1/health` | — | `200 {"protocol":"ht-live","versions":[1]}` |
 | `POST {base}/v1/m/{mailboxId}/{slotId}/{deviceId}` | `{"expiresAt": epochSeconds, "items": [envelope, …]}` | `200 {"receivedAt": epochSeconds}` |
+| `POST {base}/v1/m/{mailboxId}` with `Authorization: Invite <code>` (plan-share-links FR-PSL-016) | `{"expiresAt": epochSeconds}` | `200 {"expiresAt": epochSeconds}` (the mailbox's expiry after the call) |
 | `GET {base}/v1/m/{mailboxId}` | — | `200 {"devices":[{"slotId","deviceId","receivedAt","state": envelope or null,"chunks":[envelope, …]}]}` |
 
 Relay semantics:
@@ -74,6 +75,7 @@ Relay semantics:
 - A `state` item replaces the stored state of that device. A `chunk` item is stored under `(epoch, seq)`; the same key overwrites.
 - When an item's `epoch` is greater than the device's stored epoch, the relay deletes that device's older chunks and older state. An item whose `epoch` is lower than the stored one is ignored (the request still succeeds).
 - Envelope checks (`400`): `v` is 1; `kind` is `state` or `chunk`; `epoch` ≥ 0; `seq` is 0 for `state` and ≥ 1 for `chunk`; `n` and `c` are non-empty base64url; ids have the §1 lengths; `items` is a non-empty array; `expiresAt` is an integer.
+- Invites (Cloudflare Worker relay only, plan-share-links FR-PSL-016): a mailbox comes into being only with a valid invite. `POST {base}/v1/m/{mailboxId}` opens it (or extends its expiry, same clamp and largest-value rule as below) and answers `401` when the invite is missing, unknown or revoked. A report `POST` to a mailbox that does not exist (or has expired) creates it only when it carries a valid `Authorization: Invite <code>`, otherwise `401`; a report to an existing mailbox and every `GET` never look at an invite. The invite is never written into the mailbox, so a revoked invite leaves open mailboxes working until they expire. The Apps Script relay ignores invites and answers the open path with `404`; clients treat that as "nothing to open".
 - Any other path or method is `404`.
 - `receivedAt` is the relay's clock when the `POST` was accepted.
 - `expiresAt` is clamped to `now + 60 days`; the mailbox keeps the largest value seen. Expired mailboxes are deleted by a scheduled job at least daily, and are treated as unknown before deletion.
@@ -91,6 +93,7 @@ Limits (the relay enforces them; the client stays inside them):
 | Total `c` length of one device's chunks in one epoch | 1,048,576 characters (a walking day is about 50 KB; one D1 row holds a device, and a row is at most 2 MB) | `413` |
 | Devices per mailbox | 32 | `413` |
 | Minimum gap between `POST`s from one device | 15 s | `429` |
+| Missing or invalid invite where one is needed | — | `401` |
 | Malformed id, envelope or JSON | — | `400` |
 | `expiresAt` already in the past | — | `410` |
 

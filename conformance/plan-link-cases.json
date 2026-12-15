@@ -1,0 +1,710 @@
+{
+  "about": "plan-link-v1 relay conformance (specs/plan-share-links-2026-12-10/contracts/plan-link-v1.md §3–4). Run by run.mjs with --cases plan-link-cases.json --invite <code> [--revoked-invite <code>]; cases listing `requires` are skipped when that option is missing, so an Apps Script relay runs only the 404 case. Placeholders as in cases.json plus {share}/{share2} (16-byte ids), {tok}/{tok2} (32-byte write tokens), {invite} and {revoked}. One run creates four links under the invite (the daily limit is 10) and deletes them. 'headers' are sent with the request; 'bodyIncludes' and 'emptyBody' check text answers. The per-invite and per-read limits need too many requests for a live relay and are covered by worker/test/plan-links.test.mjs.",
+  "cases": [
+    {
+      "name": "an unknown plan link reads as 404",
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    },
+    {
+      "name": "a link is created, checked, updated, read and deleted",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 201,
+            "json": {
+              "version": 1
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "b25l"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 200,
+            "json": {
+              "version": 1,
+              "expiresAt": "$num",
+              "updatedAt": "$num",
+              "sealed": "b25l"
+            },
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}?have=1",
+          "expect": {
+            "status": 204,
+            "emptyBody": true,
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "version": 2
+            }
+          },
+          "body": {
+            "version": 2,
+            "expiresAt": "{now+86400}",
+            "sealed": "dHdv"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}?have=1",
+          "expect": {
+            "status": 200,
+            "json": {
+              "version": 2,
+              "sealed": "dHdv"
+            },
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 204
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 404,
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 204
+          }
+        }
+      ]
+    },
+    {
+      "name": "creating needs a valid invite",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite not-a-real-code",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 404,
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a revoked invite cannot create a link",
+      "requires": [
+        "invite",
+        "revoked"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {revoked}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        }
+      ]
+    },
+    {
+      "name": "updates and deletes need the write token and versions only grow",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 201,
+            "json": {
+              "version": 3
+            }
+          },
+          "body": {
+            "version": 3,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok2}"
+          },
+          "expect": {
+            "status": 403,
+            "json": {
+              "error": 403
+            }
+          },
+          "body": {
+            "version": 4,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 409,
+            "json": {
+              "error": 409
+            }
+          },
+          "body": {
+            "version": 3,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 409,
+            "json": {
+              "error": 409
+            }
+          },
+          "body": {
+            "version": 2,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok2}"
+          },
+          "expect": {
+            "status": 403
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 200,
+            "json": {
+              "version": 3
+            },
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 204
+          }
+        }
+      ]
+    },
+    {
+      "name": "expiry lies ahead and within 400 days; a sealed plan of exactly 1 MiB is stored and one byte more is refused",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 410,
+            "json": {
+              "error": 410
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now-10}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+34560100}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 413,
+            "json": {
+              "error": 413
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "{rep:A:1398103}"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 404,
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "{rep:A:1398102}"
+          },
+          "expect": {
+            "status": 201,
+            "json": {
+              "version": 1
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}?have=0",
+          "expect": {
+            "status": 200,
+            "json": {
+              "version": 1
+            }
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 204
+          }
+        }
+      ]
+    },
+    {
+      "name": "malformed plan link requests are refused",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/short",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "short"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "rawBody": "not json"
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "body": {
+            "version": 0,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "not base64url!"
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}?have=x",
+          "expect": {
+            "status": 400
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {},
+          "expect": {
+            "status": 400
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/p/{share}",
+          "expect": {
+            "status": 404,
+            "headers": {
+              "access-control-allow-origin": "*"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a link takes at most 30 updates a day",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 201,
+            "json": {
+              "version": 1
+            }
+          },
+          "body": {
+            "version": 1,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "repeat": 30,
+          "body": {
+            "version": "{i+1}",
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "method": "PUT",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "authorization": "Invite {invite}",
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 429,
+            "json": {
+              "error": 429
+            }
+          },
+          "body": {
+            "version": 1000,
+            "expiresAt": "{now+86400}",
+            "sealed": "c2VhbGVk"
+          }
+        },
+        {
+          "method": "DELETE",
+          "path": "/v1/p/{share}",
+          "headers": {
+            "x-write-token": "{tok}"
+          },
+          "expect": {
+            "status": 204
+          }
+        }
+      ]
+    },
+    {
+      "name": "the landing page is the same static page for any id",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "GET",
+          "path": "/p/{share}",
+          "headers": {
+            "accept-language": "zh-TW,zh;q=0.9"
+          },
+          "expect": {
+            "status": 200,
+            "headers": {
+              "content-type": "text/html; charset=utf-8",
+              "referrer-policy": "no-referrer"
+            },
+            "bodyIncludes": [
+              "<html lang=\"zh-Hant\">",
+              "hikingtracker://plan-link?u=",
+              "encodeURIComponent(location.href)"
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/p/{share2}",
+          "headers": {
+            "accept-language": "en"
+          },
+          "expect": {
+            "status": 200,
+            "bodyIncludes": [
+              "Open in the app"
+            ]
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/p/short",
+          "expect": {
+            "status": 404
+          }
+        }
+      ]
+    }
+  ]
+}

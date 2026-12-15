@@ -63,11 +63,12 @@ the app understands. The web viewer (planned) needs Option 1.
 The conformance suite runs the same cases the app's tests use:
 
 ```sh
-node conformance/run.mjs https://ht-live-relay.<you>.workers.dev
+node conformance/run.mjs https://ht-live-relay.<you>.workers.dev --invite <code> --revoked-invite <revoked code>
 node conformance/run.mjs https://script.google.com/macros/s/<id>/exec --relaxed-headers
 ```
 
-It creates a few mailboxes with fresh random ids, which expire within a day. Cases that need a moving clock run only
+It creates a few mailboxes with fresh random ids, which expire within a day. The Worker relay opens mailboxes only
+with an invite code (see "Invite codes" below), so give it one; the Apps Script relay takes no invites. Cases that need a moving clock run only
 in the app's own tests.
 
 For local work, `npm run dev` in `worker/` serves the Worker on port 8787 with a local D1, and
@@ -102,10 +103,83 @@ For local work, `node conformance/fake-cwa.mjs` stands in for CWA on port 8799; 
 `node conformance/run.mjs http://localhost:8787 --cases weather-cases.json`. `node --test test/weather.test.mjs
 test/rain-map.test.mjs` in `worker/` runs the unit tests.
 
+## Invite codes (Cloudflare Workers only)
+
+A new mailbox comes into being only with a valid invite code: the leader's app opens it with `POST /v1/m/<id>` when
+reports are turned on and whenever the plan is shared, and the leader's own reports carry the code too. Members and
+people at home need no code: reports to an open mailbox and every read never look at one, and the code is never put
+in the plan file. Revoking a code stops it opening new mailboxes and making links; open mailboxes and links keep
+working until they expire. Codes are managed with the commands under "Plan links" below.
+
+## Plan links (Cloudflare Workers only)
+
+A plan's owner can share a link instead of a file. The app seals the plan with a key that lives only after the `#` of
+the link, so the relay keeps a random id, sealed bytes, a version and an expiry; `GET /p/<id>` serves a static page
+with an "Open in the app" button and never looks the id up. The endpoints, limits and sealing are in the app repo's
+contract `specs/plan-share-links-2026-12-10/contracts/plan-link-v1.md`. Reading needs nothing; **creating a link
+needs an invite code** you hand out, so a public relay is not a free file host.
+
+Apply migration `0004_plan_links.sql` with the command above, then manage invite codes with D1. The relay stores only
+the SHA-256 of each code:
+
+```sh
+# Create: give the printed code to the person; keep the label to know whose it is.
+code=$(openssl rand -base64 18 | tr '+/' '-_' | tr -d '=')
+hash=$(printf %s "$code" | shasum -a 256 | cut -d' ' -f1)
+npx wrangler d1 execute ht-live-relay --remote --command \
+  "INSERT INTO invites (code_hash, label, created_at) VALUES ('$hash', 'Alice', unixepoch())"
+echo "$code"
+
+# List, with how many live links each code holds.
+npx wrangler d1 execute ht-live-relay --remote --command \
+  "SELECT i.label, i.created_at, i.revoked_at, COUNT(p.share_id) AS links FROM invites i
+   LEFT JOIN plan_links p ON p.invite_hash = i.code_hash AND p.expires_at > unixepoch() GROUP BY i.code_hash"
+
+# Revoke: no new links or updates; links already made stay readable until they expire.
+npx wrangler d1 execute ht-live-relay --remote --command \
+  "UPDATE invites SET revoked_at = unixepoch() WHERE label = 'Alice'"
+```
+
+Each code may hold 20 live links and create 10 a day; each link may be updated 30 times and read 1,000 times a day.
+Links expire 7 days after the plan's last day, like mailboxes. To check a relay, create a code for the test and one
+you revoke at once, then run
+`node conformance/run.mjs <relay> --cases plan-link-cases.json --invite <code> --revoked-invite <revoked code>`.
+
+## Pairing inboxes (Cloudflare Workers only)
+
+A plan's creator can pair once with a person on their people list, so later plans reach that person's app without a
+new link. The relay keeps one sealed inbox per pairing under a random id (`/v1/r/<id>`), with sealed deliveries that
+point at plan links; `GET /r/<id>` serves the same kind of static page as plan links. The endpoints, limits and
+sealing are in the app repo's contract `specs/plan-recipient-pairing-2026-12-14/contracts/pairing-v1.md`. Creating
+an inbox and delivering to it need an invite code; reading needs nothing.
+
+Apply migration `0005_pairing.sql` with the command above. Each code may hold 200 live inboxes (not expired, not
+closed by the person) by default; a creator who pairs with many people, such as a professional guide, can get a
+larger limit on their code:
+
+```sh
+# Raise one code's inbox limit; NULL goes back to the default of 200.
+npx wrangler d1 execute ht-live-relay --remote --command \
+  "UPDATE invites SET inbox_limit = 500 WHERE label = 'Alice'"
+
+# List, with how many live inboxes each code holds and its limit.
+npx wrangler d1 execute ht-live-relay --remote --command \
+  "SELECT i.label, COALESCE(i.inbox_limit, 200) AS inbox_limit, COUNT(r.inbox_id) AS inboxes FROM invites i
+   LEFT JOIN pair_inboxes r ON r.invite_hash = i.code_hash AND r.expires_at > unixepoch() AND r.closed_at IS NULL
+   GROUP BY i.code_hash"
+```
+
+Each inbox takes 30 deliveries, 1,000 reads and 1,000 status checks a day, and expires 180 days after its last
+delivery. To check a relay, run `node conformance/run.mjs <relay> --cases pairing-cases.json --invite <code>`.
+
 ## Privacy and limits
 
 - Stored: mailbox id, member slot id, device id (all random), sealed envelopes, receive times, the mailbox expiry.
-- Never stored: names, phone numbers, plan contents, or any readable position.
+- Never stored: names, phone numbers, plan contents, or any readable position. Plan links hold the plan sealed with a
+  key the relay never receives, and invite codes are kept only as hashes.
+- Pairing inboxes hold a sealed header (names and the last three digits of a phone, readable only with the key) and
+  sealed pointers to plan links, plus when the person accepted or left and when each delivery was first read. The
+  creator can see those times; nobody else sees anything but sealed bytes.
 - Weather: the stored CWA forecast per point, the rain map URLs, and the time of the last check. Weather requests are
   not logged.
 - Anyone holding a plan file can read that plan's reports, and could also write fake ones. Share plan files only

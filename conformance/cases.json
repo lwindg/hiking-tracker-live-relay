@@ -1087,6 +1087,371 @@
           }
         }
       ]
+    },
+    {
+      "name": "a new mailbox needs an invite; reports to an open mailbox need none",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}/{slot}/{dev}",
+          "headers": {
+            "authorization": ""
+          },
+          "body": {
+            "expiresAt": "{now+86400}",
+            "items": [
+              {
+                "v": 1,
+                "kind": "state",
+                "epoch": 0,
+                "seq": 0,
+                "n": "bm9uY2Vub25jZW5vbmNl",
+                "c": "Y2lwaGVy"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/m/{mb}",
+          "expect": {
+            "status": 200,
+            "json": {
+              "devices": []
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": ""
+          },
+          "body": {
+            "expiresAt": "{now+86400}"
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite not-a-real-code"
+          },
+          "body": {
+            "expiresAt": "{now+86400}"
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/m/{mb}",
+          "expect": {
+            "status": 200,
+            "json": {
+              "devices": []
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {
+            "expiresAt": "{now+86400}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "expiresAt": "$num"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}/{slot}/{dev}",
+          "headers": {
+            "authorization": ""
+          },
+          "body": {
+            "expiresAt": "{now+86400}",
+            "items": [
+              {
+                "v": 1,
+                "kind": "state",
+                "epoch": 0,
+                "seq": 0,
+                "n": "bm9uY2Vub25jZW5vbmNl",
+                "c": "Y2lwaGVy"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/m/{mb}",
+          "expect": {
+            "status": 200,
+            "json": {
+              "devices": [
+                {
+                  "slotId": "{slot}",
+                  "deviceId": "{dev}",
+                  "receivedAt": "$num",
+                  "state": {
+                    "v": 1,
+                    "kind": "state",
+                    "epoch": 0,
+                    "seq": 0,
+                    "n": "bm9uY2Vub25jZW5vbmNl",
+                    "c": "Y2lwaGVy"
+                  },
+                  "chunks": []
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "a report with an invite opens the mailbox itself",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}/{slot}/{dev}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {
+            "expiresAt": "{now+86400}",
+            "items": [
+              {
+                "v": 1,
+                "kind": "state",
+                "epoch": 0,
+                "seq": 0,
+                "n": "bm9uY2Vub25jZW5vbmNl",
+                "c": "Y2lwaGVy"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}/{slot2}/{dev2}",
+          "headers": {
+            "authorization": ""
+          },
+          "body": {
+            "expiresAt": "{now+86400}",
+            "items": [
+              {
+                "v": 1,
+                "kind": "state",
+                "epoch": 0,
+                "seq": 0,
+                "n": "bm9uY2Vub25jZW5vbmNl",
+                "c": "Y2lwaGVy"
+              }
+            ]
+          },
+          "expect": {
+            "status": 200
+          }
+        }
+      ]
+    },
+    {
+      "name": "a revoked invite cannot open a mailbox",
+      "requires": [
+        "invite",
+        "revoked"
+      ],
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {revoked}"
+          },
+          "body": {
+            "expiresAt": "{now+86400}"
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}/{slot}/{dev}",
+          "headers": {
+            "authorization": "Invite {revoked}"
+          },
+          "body": {
+            "expiresAt": "{now+86400}",
+            "items": [
+              {
+                "v": 1,
+                "kind": "state",
+                "epoch": 0,
+                "seq": 0,
+                "n": "bm9uY2Vub25jZW5vbmNl",
+                "c": "Y2lwaGVy"
+              }
+            ]
+          },
+          "expect": {
+            "status": 401,
+            "json": {
+              "error": 401
+            }
+          }
+        },
+        {
+          "method": "GET",
+          "path": "/v1/m/{mb}",
+          "expect": {
+            "status": 200,
+            "json": {
+              "devices": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "opening checks the id, body and expiry",
+      "requires": [
+        "invite"
+      ],
+      "steps": [
+        {
+          "method": "POST",
+          "path": "/v1/m/short",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {
+            "expiresAt": "{now+86400}"
+          },
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "rawBody": "not json",
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {},
+          "expect": {
+            "status": 400,
+            "json": {
+              "error": 400
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {
+            "expiresAt": "{now-10}"
+          },
+          "expect": {
+            "status": 410,
+            "json": {
+              "error": 410
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {
+            "expiresAt": "{now+86400}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "expiresAt": "$num"
+            }
+          }
+        },
+        {
+          "method": "POST",
+          "path": "/v1/m/{mb}",
+          "headers": {
+            "authorization": "Invite {invite}"
+          },
+          "body": {
+            "expiresAt": "{now+3600}"
+          },
+          "expect": {
+            "status": 200,
+            "json": {
+              "expiresAt": "$num"
+            }
+          }
+        }
+      ]
     }
   ]
 }

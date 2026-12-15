@@ -1,0 +1,130 @@
+{
+  "about": "pairing-v1 relay conformance (specs/plan-recipient-pairing-2026-12-14/contracts/pairing-v1.md §4–5). Run by run.mjs with --cases pairing-cases.json --invite <code>; cases listing `requires` are skipped without it, so an Apps Script relay runs only the 404 case. Placeholders as in plan-link-cases.json plus {inbox}/{inbox2} (16-byte ids), {proof}/{proof2} (32 bytes) and {proofHash} (SHA-256 hex of {proof}). Every inbox a run creates is deleted again. The per-invite inbox limit, the daily limits and expiry need too many requests or a clock and are covered by worker/test/pairing.test.mjs.",
+  "cases": [
+    {
+      "name": "an unknown inbox reads as 404",
+      "steps": [
+        { "method": "GET", "path": "/v1/r/{inbox}", "expect": { "status": 404 } }
+      ]
+    },
+    {
+      "name": "an inbox is created, delivered to, read, accepted, checked, closed and deleted",
+      "requires": ["invite"],
+      "steps": [
+        {
+          "method": "POST", "path": "/v1/r/{inbox}",
+          "headers": { "authorization": "Invite {invite}", "x-write-token": "{tok}" },
+          "body": { "header": "aGVhZGVy", "proofHash": "{proofHash}", "expiresAt": "{now+15552000}" },
+          "expect": { "status": 201 }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}",
+          "headers": { "authorization": "Invite {invite}", "x-write-token": "{tok}" },
+          "body": { "header": "aGVhZGVy", "proofHash": "{proofHash}", "expiresAt": "{now+15552000}" },
+          "expect": { "status": 409 }
+        },
+        {
+          "method": "GET", "path": "/v1/r/{inbox}",
+          "expect": { "status": 200, "json": { "header": "aGVhZGVy", "deliveries": [] } }
+        },
+        {
+          "method": "PUT", "path": "/v1/r/{inbox}/d/{share}",
+          "headers": { "authorization": "Invite {invite}", "x-write-token": "{tok2}" },
+          "body": { "sealed": "ZGVsaXZlcnk" },
+          "expect": { "status": 403 }
+        },
+        {
+          "method": "PUT", "path": "/v1/r/{inbox}/d/{share}",
+          "headers": { "authorization": "Invite {invite}", "x-write-token": "{tok}" },
+          "body": { "sealed": "ZGVsaXZlcnk" },
+          "expect": { "status": 201 }
+        },
+        {
+          "method": "PUT", "path": "/v1/r/{inbox}/d/{share}",
+          "headers": { "authorization": "Invite {invite}", "x-write-token": "{tok}" },
+          "body": { "sealed": "YWdhaW4" },
+          "expect": { "status": 200 }
+        },
+        {
+          "method": "GET", "path": "/v1/r/{inbox}",
+          "expect": { "status": 200, "json": { "header": "aGVhZGVy", "deliveries": [{ "shareId": "{share}", "sealed": "YWdhaW4", "createdAt": "$num" }] } }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/accept",
+          "body": { "proof": "{proof2}" },
+          "expect": { "status": 403 }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/accept",
+          "body": { "proof": "{proof}" },
+          "expect": { "status": 204, "emptyBody": true }
+        },
+        {
+          "method": "POST", "path": "/v1/r/status",
+          "body": { "inboxes": [{ "inboxId": "{inbox}", "writeToken": "{tok}" }, { "inboxId": "{inbox2}", "writeToken": "{tok}" }] },
+          "expect": {
+            "status": 200,
+            "json": { "inboxes": [
+              { "inboxId": "{inbox}", "state": "live", "acceptedAt": "$num", "closedAt": null, "expiresAt": "$num", "deliveries": [{ "shareId": "{share}", "readAt": "$num" }] },
+              { "inboxId": "{inbox2}", "state": "gone" }
+            ] }
+          }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/close",
+          "body": { "proof": "{proof}" },
+          "expect": { "status": 204 }
+        },
+        { "method": "GET", "path": "/v1/r/{inbox}", "expect": { "status": 404 } },
+        {
+          "method": "POST", "path": "/v1/r/status",
+          "body": { "inboxes": [{ "inboxId": "{inbox}", "writeToken": "{tok}" }] },
+          "expect": { "status": 200, "json": { "inboxes": [{ "inboxId": "{inbox}", "state": "live", "closedAt": "$num" }] } }
+        },
+        {
+          "method": "DELETE", "path": "/v1/r/{inbox}",
+          "headers": { "x-write-token": "{tok2}" },
+          "expect": { "status": 403 }
+        },
+        {
+          "method": "DELETE", "path": "/v1/r/{inbox}",
+          "headers": { "x-write-token": "{tok}" },
+          "expect": { "status": 204 }
+        },
+        {
+          "method": "DELETE", "path": "/v1/r/{inbox}",
+          "headers": { "x-write-token": "{tok}" },
+          "expect": { "status": 404 }
+        }
+      ]
+    },
+    {
+      "name": "an inbox is not created without an invite",
+      "requires": ["invite"],
+      "steps": [
+        {
+          "method": "POST", "path": "/v1/r/{inbox}",
+          "headers": { "x-write-token": "{tok}" },
+          "body": { "header": "aGVhZGVy", "proofHash": "{proofHash}", "expiresAt": "{now+86400}" },
+          "expect": { "status": 401 }
+        },
+        { "method": "GET", "path": "/v1/r/{inbox}", "expect": { "status": 404 } }
+      ]
+    },
+    {
+      "name": "the pairing landing page opens the app at the pair scheme",
+      "requires": ["invite"],
+      "steps": [
+        {
+          "method": "GET", "path": "/r/{inbox}",
+          "headers": { "accept-language": "zh-TW" },
+          "expect": {
+            "status": 200,
+            "bodyIncludes": ["hikingtracker://pair?u=", "配對"],
+            "headers": { "referrer-policy": "no-referrer", "x-robots-tag": "noindex" }
+          }
+        }
+      ]
+    }
+  ]
+}
