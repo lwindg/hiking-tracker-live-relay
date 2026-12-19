@@ -148,6 +148,7 @@ const pairingAction = (method, parts) => {
   if (parts.length === 3) return INBOX_ACTIONS[method] ? { action: INBOX_ACTIONS[method], inboxId: parts[2] } : null;
   if (parts.length === 4 && method === 'POST' && (parts[3] === 'accept' || parts[3] === 'close')) return { action: parts[3], inboxId: parts[2] };
   if (parts.length === 5 && method === 'PUT' && parts[3] === 'd') return { action: 'deliver', inboxId: parts[2], shareId: parts[4] };
+  if (parts.length === 6 && method === 'POST' && parts[3] === 'd' && parts[5] === 'reply') return { action: 'reply', inboxId: parts[2], shareId: parts[4] };
   return null;
 };
 

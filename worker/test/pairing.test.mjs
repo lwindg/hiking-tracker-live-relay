@@ -1,7 +1,9 @@
-// pairing-v1 against an in-memory store. Run: node --test test/*.test.mjs
+// pairing-v1 against an in-memory store and SQLite. Run: node --test test/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PAIRING_LIMITS, servePairing, sweepPairing } from '../src/pairing.js';
+import { readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
+import { PAIRING_LIMITS, d1PairingStore, servePairing, sweepPairing } from '../src/pairing.js';
 import { sha256Hex } from '../src/plan-links.js';
 
 const DAY = 86_400;
@@ -23,12 +25,20 @@ const memoryStore = (invites = {}) => {
     deliveriesOf: async (inboxId) => [...(deliveries.get(inboxId) ?? new Map()).values()].sort((a, b) => a.createdAt - b.createdAt),
     saveDelivery: async (row) => {
       const of = deliveries.get(row.inboxId) ?? new Map();
-      of.set(row.shareId, row);
+      const current = of.get(row.shareId);
+      of.set(row.shareId, { ...row, reply: current?.reply ?? null, repliedAt: current?.repliedAt ?? null });
       deliveries.set(row.inboxId, of);
     },
-    markRead: async (inboxId, shareIds, now) => {
+    saveReply: async (inboxId, shareId, reply, repliedAt) => {
+      const of = deliveries.get(inboxId);
+      of.set(shareId, { ...of.get(shareId), reply, repliedAt });
+    },
+    markRead: async (inboxId, unread, now) => {
       const of = deliveries.get(inboxId) ?? new Map();
-      shareIds.forEach((shareId) => of.set(shareId, { ...of.get(shareId), readAt: now }));
+      unread.forEach(({ shareId, sealed }) => {
+        const current = of.get(shareId);
+        if (current?.sealed === sealed && current.readAt === null) of.set(shareId, { ...current, readAt: now });
+      });
     },
     removeInbox: async (inboxId) => { inboxes.delete(inboxId); deliveries.delete(inboxId); },
     bump: async (key, day) => {
@@ -75,6 +85,9 @@ const prove = (store, now, action, { inboxId = INBOX, proof = PROOF } = {}) =>
   servePairing({ store, now }, { action, inboxId, text: JSON.stringify({ proof }) });
 
 const status = (store, now, inboxes) => servePairing({ store, now }, { action: 'status', text: JSON.stringify({ inboxes }) });
+
+const reply = (store, now, { inboxId = INBOX, shareId = SHARE, proof = PROOF, value = 'deleted', at = now, text } = {}) =>
+  servePairing({ store, now }, { action: 'reply', inboxId, shareId, text: text ?? JSON.stringify({ proof, reply: value, at }) });
 
 const remove = (store, now, { inboxId = INBOX, token = TOKEN } = {}) => servePairing({ store, now }, { action: 'delete', inboxId, token });
 
@@ -164,6 +177,47 @@ test('delivering the same share again replaces it, a new share adds one', async 
   assert.deepEqual(body(await read(store, T0 + 40)).deliveries.map((d) => [d.shareId, d.sealed]), [[SHARE, 'c2Vjb25k'], [SHARE2, 'dGhpcmQ']]);
 });
 
+const sqliteStore = async (testContext) => {
+  const sqlite = new DatabaseSync(':memory:');
+  testContext.after(() => sqlite.close());
+  ['0004_plan_links.sql', '0005_pairing.sql', '0006_pair_replies.sql'].forEach((migration) => {
+    sqlite.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
+  });
+  sqlite.prepare('INSERT INTO invites (code_hash, created_at) VALUES (?, ?)').run(await sha256Hex(CODE), T0);
+  return d1PairingStore({
+    prepare: (sql) => ({
+      bind: (...args) => {
+        const statement = sqlite.prepare(sql);
+        return {
+          first: async () => statement.get(...args) ?? null,
+          all: async () => ({ results: statement.all(...args) }),
+          run: async () => statement.run(...args),
+        };
+      },
+    }),
+    batch: async (statements) => Promise.all(statements.map((statement) => statement.run())),
+  });
+};
+
+test('reading the old sealed delivery does not mark a concurrent replacement read', async (testContext) => {
+  const store = await sqliteStore(testContext);
+  assert.equal((await create(store, T0)).status, 201);
+  await deliver(store, T0, { sealed: 'Zmlyc3Q' });
+  const markRead = store.markRead;
+  const reading = {
+    ...store,
+    markRead: async (...args) => {
+      await deliver(store, T0, { sealed: 'c2Vjb25k' });
+      await markRead(...args);
+    },
+  };
+  const query = [{ inboxId: INBOX, writeToken: TOKEN }];
+  assert.equal(body(await read(reading, T0)).deliveries[0].sealed, 'Zmlyc3Q');
+  assert.deepEqual(body(await status(store, T0, query)).inboxes[0].deliveries, [{ shareId: SHARE, readAt: null, reply: null, repliedAt: null }]);
+  assert.equal(body(await read(store, T0 + 1)).deliveries[0].sealed, 'c2Vjb25k');
+  assert.deepEqual(body(await status(store, T0 + 1, query)).inboxes[0].deliveries, [{ shareId: SHARE, readAt: T0 + 1, reply: null, repliedAt: null }]);
+});
+
 test('delivering needs the write token and a still valid invite', async () => {
   const revoked = await sha256Hex(CODE);
   const store = await created();
@@ -245,7 +299,7 @@ test('status tells the creator when the inbox was accepted, closed and each deli
   assert.deepEqual(body(result), {
     inboxes: [{
       inboxId: INBOX, state: 'live', acceptedAt: T0 + 30, closedAt: null, expiresAt: T0 + 50 + 180 * DAY,
-      deliveries: [{ shareId: SHARE, readAt: T0 + 40 }, { shareId: SHARE2, readAt: null }],
+      deliveries: [{ shareId: SHARE, readAt: T0 + 40, reply: null, repliedAt: null }, { shareId: SHARE2, readAt: null, reply: null, repliedAt: null }],
     }],
   });
 });
@@ -324,4 +378,80 @@ test('an inbox whose own invite is revoked takes no deliveries, even with anothe
   store.invites[await sha256Hex(CODE)] = { revokedAt: T0 + 5, inboxLimit: null };
   assert.equal((await deliver(store, T0 + 10, { invite: OTHER_CODE })).status, 401);
   assert.equal((await read(store, T0 + 20)).status, 200);
+});
+
+const query = [{ inboxId: INBOX, writeToken: TOKEN }];
+const deliveriesOf = async (store, now) => body(await status(store, now, query)).inboxes[0].deliveries;
+
+test('the proof replies to a delivery, and status tells the creator the latest reply', async () => {
+  const store = await created();
+  await deliver(store, T0 + 10);
+  await deliver(store, T0 + 10, { shareId: SHARE2 });
+  assert.equal((await reply(store, T0 + 20, { proof: 'Q'.repeat(43) })).status, 403);
+  assert.equal((await reply(store, T0 + 30, { at: T0 + 25 })).status, 204);
+  assert.deepEqual(await deliveriesOf(store, T0 + 40), [
+    { shareId: SHARE, readAt: null, reply: 'deleted', repliedAt: T0 + 25 },
+    { shareId: SHARE2, readAt: null, reply: null, repliedAt: null },
+  ]);
+  assert.equal((await reply(store, T0 + 50, { value: 'joined' })).status, 204);
+  assert.deepEqual((await deliveriesOf(store, T0 + 60))[0], { shareId: SHARE, readAt: null, reply: 'joined', repliedAt: T0 + 50 });
+});
+
+test('a reply time ahead of the relay is stored as the relay time', async () => {
+  const store = await created();
+  await deliver(store, T0 + 10);
+  assert.equal((await reply(store, T0 + 20, { at: T0 + 9_999 })).status, 204);
+  assert.equal((await deliveriesOf(store, T0 + 30))[0].repliedAt, T0 + 20);
+});
+
+test('a reply needs a known reply, a whole time and well-formed ids', async () => {
+  const store = await created();
+  await deliver(store, T0 + 10);
+  assert.equal((await reply(store, T0 + 20, { value: 'left' })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { at: 1.5 })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { at: -1 })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { at: '1' })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { shareId: 'short' })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { inboxId: 'short' })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { proof: 'short' })).status, 400);
+  assert.equal((await reply(store, T0 + 20, { text: '{' })).status, 400);
+  assert.equal((await deliveriesOf(store, T0 + 30))[0].reply, null);
+});
+
+test('a reply to a missing delivery, or in an unknown, closed or expired inbox, is 404', async () => {
+  const store = await created(T0, { expiresAt: T0 + DAY });
+  await deliver(store, T0 + 10, { inboxId: INBOX });
+  assert.equal((await reply(store, T0 + 20, { shareId: SHARE2 })).status, 404);
+  assert.equal((await reply(store, T0 + 20, { inboxId: inboxN(9) })).status, 404);
+  assert.equal((await reply(store, T0 + 10 + 180 * DAY)).status, 404);
+  const closed = await created();
+  await deliver(closed, T0 + 10);
+  await prove(closed, T0 + 20, 'close');
+  assert.equal((await reply(closed, T0 + 30)).status, 404);
+});
+
+test('replacing a delivery keeps its reply', async () => {
+  const store = await created();
+  await deliver(store, T0 + 10, { sealed: 'Zmlyc3Q' });
+  await reply(store, T0 + 20);
+  assert.equal((await deliver(store, T0 + 30, { sealed: 'c2Vjb25k' })).status, 200);
+  assert.deepEqual((await deliveriesOf(store, T0 + 40))[0], { shareId: SHARE, readAt: null, reply: 'deleted', repliedAt: T0 + 20 });
+});
+
+test('the D1 store keeps a reply when the delivery is replaced', async (testContext) => {
+  const store = await sqliteStore(testContext);
+  assert.equal((await create(store, T0)).status, 201);
+  await deliver(store, T0 + 10, { sealed: 'Zmlyc3Q' });
+  assert.equal((await reply(store, T0 + 20, { at: T0 + 15 })).status, 204);
+  await deliver(store, T0 + 30, { sealed: 'c2Vjb25k' });
+  assert.deepEqual(await deliveriesOf(store, T0 + 40), [{ shareId: SHARE, readAt: null, reply: 'deleted', repliedAt: T0 + 15 }]);
+  assert.equal((await reply(store, T0 + 50, { shareId: SHARE2 })).status, 404);
+});
+
+test('an inbox takes 30 replies a day', async () => {
+  const store = await created();
+  await deliver(store, T0 + 10);
+  for (let n = 1; n <= 30; n += 1) assert.equal((await reply(store, T0 + 10 + n)).status, 204);
+  assert.equal((await reply(store, T0 + 41)).status, 429);
+  assert.equal((await reply(store, T0 + DAY)).status, 204);
 });

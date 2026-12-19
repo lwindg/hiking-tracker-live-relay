@@ -10,6 +10,7 @@ export const PAIRING_LIMITS = Object.freeze({
   defaultInboxesPerInvite: 200,
   maxLifetimeSeconds: 180 * DAY_SECONDS,
   deliveriesPerInboxDay: 30,
+  repliesPerInboxDay: 30,
   readsPerInboxDay: 1_000,
   statusInboxes: 200,
   statusPerInboxDay: 1_000,
@@ -74,10 +75,14 @@ const proven = async (store, now, { inboxId, text }) => {
   if (!isId(inboxId)) return { refusal: refuse(400) };
   const post = parse(text);
   if (post === null || !isSecret(post.proof)) return { refusal: refuse(400) };
+  return provenWith(store, now, inboxId, post);
+};
+
+const provenWith = async (store, now, inboxId, post) => {
   const inbox = await store.inbox(inboxId);
   if (inbox === null || inbox.expiresAt <= now) return { refusal: refuse(404) };
   if ((await sha256Hex(post.proof)) !== inbox.proofHash) return { refusal: refuse(403) };
-  return { inbox };
+  return { inbox, post };
 };
 
 const mark = (field) => async (store, now, request) => {
@@ -113,13 +118,30 @@ const deliver = async (store, now, { inboxId, shareId, invite, token, text }) =>
   return json(replaced ? 200 : 201, {});
 };
 
+const REPLIES = new Set(['deleted', 'joined']);
+
+// pairing-v1 §4.1: the recipient says it deleted or joined again the plan a delivery brought.
+const reply = async (store, now, { inboxId, shareId, text }) => {
+  if (!isId(inboxId) || !isId(shareId)) return refuse(400);
+  const post = parse(text);
+  if (post === null || !isSecret(post.proof) || !REPLIES.has(post.reply) || !Number.isInteger(post.at) || post.at < 0) return refuse(400);
+  const inbox = await liveInbox(store, inboxId, now);
+  if (inbox === null) return refuse(404);
+  const { refusal } = await provenWith(store, now, inboxId, post);
+  if (refusal) return refusal;
+  if (!(await store.deliveriesOf(inboxId)).some((row) => row.shareId === shareId)) return refuse(404);
+  if ((await store.bump(`pair-reply:${inboxId}`, dayOf(now))) > PAIRING_LIMITS.repliesPerInboxDay) return refuse(429);
+  await store.saveReply(inboxId, shareId, post.reply, Math.min(post.at, now));
+  return done();
+};
+
 const read = async (store, now, { inboxId }) => {
   if (!isId(inboxId)) return refuse(400);
   const inbox = await liveInbox(store, inboxId, now);
   if (inbox === null) return refuse(404);
   if ((await store.bump(`pair-read:${inboxId}`, dayOf(now))) > PAIRING_LIMITS.readsPerInboxDay) return refuse(429);
   const deliveries = await store.deliveriesOf(inboxId);
-  const unread = deliveries.filter((row) => row.readAt === null).map((row) => row.shareId);
+  const unread = deliveries.filter((row) => row.readAt === null);
   if (unread.length > 0) await store.markRead(inboxId, unread, now);
   return json(200, {
     header: inbox.header,
@@ -130,7 +152,9 @@ const read = async (store, now, { inboxId }) => {
 const describe = async (store, now, { inboxId, writeToken }) => {
   const inbox = await store.inbox(inboxId);
   if (inbox === null || inbox.expiresAt <= now || inbox.tokenHash !== (await sha256Hex(writeToken))) return { inboxId, state: 'gone' };
-  const deliveries = (await store.deliveriesOf(inboxId)).map((row) => ({ shareId: row.shareId, readAt: row.readAt }));
+  const deliveries = (await store.deliveriesOf(inboxId)).map((row) => ({
+    shareId: row.shareId, readAt: row.readAt, reply: row.reply ?? null, repliedAt: row.repliedAt ?? null,
+  }));
   return { inboxId, state: 'live', acceptedAt: inbox.acceptedAt, closedAt: inbox.closedAt, expiresAt: inbox.expiresAt, deliveries };
 };
 
@@ -156,6 +180,7 @@ const remove = async (store, now, { inboxId, token }) => {
 const ACTIONS = {
   create,
   deliver,
+  reply,
   read,
   status,
   delete: remove,
@@ -197,19 +222,24 @@ export const d1PairingStore = (db) => ({
         row.lastDeliveryAt, row.expiresAt).run();
   },
   deliveriesOf: async (inboxId) => (await db.prepare(
-    'SELECT share_id, sealed, created_at, read_at FROM pair_deliveries WHERE inbox_id = ? ORDER BY created_at, share_id',
+    'SELECT share_id, sealed, created_at, read_at, reply, replied_at FROM pair_deliveries WHERE inbox_id = ? ORDER BY created_at, share_id',
   ).bind(inboxId).all()).results.map((row) => ({
-    inboxId, shareId: row.share_id, sealed: row.sealed, createdAt: row.created_at, readAt: row.read_at,
+    inboxId, shareId: row.share_id, sealed: row.sealed, createdAt: row.created_at, readAt: row.read_at, reply: row.reply,
+    repliedAt: row.replied_at,
   })),
   saveDelivery: async (row) => {
     await db.prepare(`INSERT INTO pair_deliveries (inbox_id, share_id, sealed, created_at, read_at) VALUES (?, ?, ?, ?, ?)
       ON CONFLICT (inbox_id, share_id) DO UPDATE SET sealed = excluded.sealed, created_at = excluded.created_at, read_at = excluded.read_at`)
       .bind(row.inboxId, row.shareId, row.sealed, row.createdAt, row.readAt).run();
   },
-  markRead: async (inboxId, shareIds, now) => {
-    await db.batch(shareIds.map((shareId) => db.prepare(
-      'UPDATE pair_deliveries SET read_at = ? WHERE inbox_id = ? AND share_id = ? AND read_at IS NULL',
-    ).bind(now, inboxId, shareId)));
+  saveReply: async (inboxId, shareId, value, repliedAt) => {
+    await db.prepare('UPDATE pair_deliveries SET reply = ?, replied_at = ? WHERE inbox_id = ? AND share_id = ?')
+      .bind(value, repliedAt, inboxId, shareId).run();
+  },
+  markRead: async (inboxId, unread, now) => {
+    await db.batch(unread.map(({ shareId, sealed }) => db.prepare(
+      'UPDATE pair_deliveries SET read_at = ? WHERE inbox_id = ? AND share_id = ? AND sealed = ? AND read_at IS NULL',
+    ).bind(now, inboxId, shareId, sealed)));
   },
   removeInbox: async (inboxId) => {
     await db.batch([

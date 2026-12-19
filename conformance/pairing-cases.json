@@ -8,7 +8,7 @@
       ]
     },
     {
-      "name": "an inbox is created, delivered to, read, accepted, checked, closed and deleted",
+      "name": "an inbox is created, delivered to, replied to, read, accepted, checked, closed and deleted",
       "requires": ["invite"],
       "steps": [
         {
@@ -40,6 +40,26 @@
           "expect": { "status": 201 }
         },
         {
+          "method": "POST", "path": "/v1/r/{inbox}/d/{share}/reply",
+          "body": { "proof": "{proof2}", "reply": "deleted", "at": "{now}" },
+          "expect": { "status": 403 }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/d/{share2}/reply",
+          "body": { "proof": "{proof}", "reply": "deleted", "at": "{now}" },
+          "expect": { "status": 404 }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/d/{share}/reply",
+          "body": { "proof": "{proof}", "reply": "left", "at": "{now}" },
+          "expect": { "status": 400 }
+        },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/d/{share}/reply",
+          "body": { "proof": "{proof}", "reply": "deleted", "at": "{now}" },
+          "expect": { "status": 204, "emptyBody": true }
+        },
+        {
           "method": "PUT", "path": "/v1/r/{inbox}/d/{share}",
           "headers": { "authorization": "Invite {invite}", "x-write-token": "{tok}" },
           "body": { "sealed": "YWdhaW4" },
@@ -65,7 +85,7 @@
           "expect": {
             "status": 200,
             "json": { "inboxes": [
-              { "inboxId": "{inbox}", "state": "live", "acceptedAt": "$num", "closedAt": null, "expiresAt": "$num", "deliveries": [{ "shareId": "{share}", "readAt": "$num" }] },
+              { "inboxId": "{inbox}", "state": "live", "acceptedAt": "$num", "closedAt": null, "expiresAt": "$num", "deliveries": [{ "shareId": "{share}", "readAt": "$num", "reply": "deleted", "repliedAt": "$num" }] },
               { "inboxId": "{inbox2}", "state": "gone" }
             ] }
           }
@@ -76,6 +96,11 @@
           "expect": { "status": 204 }
         },
         { "method": "GET", "path": "/v1/r/{inbox}", "expect": { "status": 404 } },
+        {
+          "method": "POST", "path": "/v1/r/{inbox}/d/{share}/reply",
+          "body": { "proof": "{proof}", "reply": "joined", "at": "{now}" },
+          "expect": { "status": 404 }
+        },
         {
           "method": "POST", "path": "/v1/r/status",
           "body": { "inboxes": [{ "inboxId": "{inbox}", "writeToken": "{tok}" }] },
