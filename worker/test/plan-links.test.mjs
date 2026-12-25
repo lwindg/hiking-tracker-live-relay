@@ -9,6 +9,7 @@ const T0 = 20_000 * DAY + 3_600;
 const memoryStore = (invites = {}) => {
   const links = new Map();
   const counters = new Map();
+  const retired = new Map();
   return {
     links,
     counters,
@@ -22,8 +23,15 @@ const memoryStore = (invites = {}) => {
       counters.set(key, { day, count });
       return count;
     },
-    save: async (row) => { links.set(row.shareId, row); },
-    remove: async (shareId) => { links.delete(shareId); },
+    retired: async (id, tokenHash, now) => (retired.get(`${id}:${tokenHash}`) ?? 0) > now,
+    save: async (row) => { links.set(row.shareId, row); return true; },
+    retire: async (id, tokenHash, now) => {
+      const existing = links.get(id);
+      if (existing && existing.expiresAt > now && existing.tokenHash !== tokenHash) return 403;
+      links.delete(id);
+      retired.set(`${id}:${tokenHash}`, now + PLAN_LINK_LIMITS.maxLifetimeSeconds);
+      return 204;
+    },
     sweep: async (now, day) => {
       [...links.values()].filter((row) => row.expiresAt <= now).forEach((row) => links.delete(row.shareId));
       [...counters.entries()].filter(([, value]) => value.day < day).forEach(([key]) => counters.delete(key));

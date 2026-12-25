@@ -1,5 +1,7 @@
 # Hiking Tracker live report relay
 
+[繁體中文架站說明](README.zh-Hant.md)
+
 The relay lets guardians see each member's last position and the day's track while a plan is under way. The wire
 protocol is in [`PROTOCOL.md`](https://github.com/lwindg/hiking-tracker-live-relay/blob/main/PROTOCOL.md).
 
@@ -11,12 +13,10 @@ It is a dumb mailbox. Phones encrypt every report with the plan's key before sen
 holds random ids, sealed bytes and times. It cannot tell who is reporting, where they are or which mountain the trip
 is on. Mailboxes are deleted 7 days after the plan's last day.
 
-The person who creates a plan turns on **Position reports** on the plan page. The app asks for a relay address the
-first time (and remembers it), tests it by writing and reading back one sealed report, and stores it in the plan. The
-address can be changed later from the same section. Members and guardians get the relay address inside the plan file
-and set up nothing. Deploy one of the two versions below to get an address of your own.
+The person who creates a plan enters the relay address and an invite code once, under **Settings → Relay**. The app
+stores the address in the plans it shares, so members and guardians set up nothing.
 
-## Option 1: Cloudflare Workers (recommended)
+## Setting up a relay
 
 Needs a free Cloudflare account and a GitHub or GitLab account. No credit card. On the free plan the relay stops
 answering when a daily limit is reached; it never bills.
@@ -24,10 +24,13 @@ answering when a daily limit is reached; it never bills.
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/lwindg/hiking-tracker-live-relay/tree/main/worker)
 
 1. Press the button and sign in. Cloudflare copies `worker/` into your account, creates the D1 database named in
-   `wrangler.jsonc`, and deploys.
-2. Open the deployed Worker and copy its URL, for example `https://ht-live-relay.<you>.workers.dev`.
-3. In the app, paste it when turning on Position reports. The app writes one sealed test report and reads it back
-   before using the address.
+   `wrangler.jsonc` with its tables, and deploys.
+2. Open the deployed Worker and copy its URL, for example `https://ht-live-relay.<you>.workers.dev`. Its `/v1/health`
+   page answers `{"protocol":"ht-live",…}`.
+3. Make an invite code: see "Create" under [Plan links](#plan-links). The app cannot use this
+   relay without one.
+4. In the app, open **Settings → Relay → Relay and invite code**, enter both, and press **Test and save**. The app
+   uploads one sealed test plan, reads it back and deletes it before using the address.
 
 From the command line instead:
 
@@ -35,28 +38,14 @@ From the command line instead:
 cd worker
 npm install
 npx wrangler d1 create ht-live-relay        # put the printed database_id into wrangler.jsonc
-npx wrangler d1 migrations apply ht-live-relay --remote
-npx wrangler deploy
+npm run deploy                              # creates or updates the tables, then deploys
 ```
+
+To update a relay later, get the new files and run `npm run deploy` again.
 
 Free plan headroom (Cloudflare documentation, October 2026): 100,000 requests and 100,000 D1 row writes per day.
 One report is one request and one or two row writes; a member reporting every 15 minutes for 12 hours uses about
 50 of each. A daily cron trigger deletes expired mailboxes.
-
-## Option 2: Google Apps Script
-
-Needs only a Google account. Reports are stored as files in a Drive folder named `ht-live-relay` in that account.
-It is slower than Option 1 and suits a small team.
-
-1. Go to <https://script.google.com>, create a project, and replace `Code.gs` with
-   [`apps-script/Code.gs`](apps-script/Code.gs).
-2. Run the function `setup` once and allow the requested Drive and trigger permissions. It creates the folder and a
-   daily cleanup trigger.
-3. **Deploy → New deployment → Web app**, with *Execute as: Me* and *Who has access: Anyone*.
-4. Copy the `/exec` URL and paste it when the app asks for the relay address.
-
-Apps Script cannot set HTTP status codes or CORS headers. It answers refusals as `200 {"error": <status>}`, which
-the app understands. The web viewer (planned) needs Option 1.
 
 ## Checking a relay
 
@@ -64,21 +53,20 @@ The conformance suite runs the same cases the app's tests use:
 
 ```sh
 node conformance/run.mjs https://ht-live-relay.<you>.workers.dev --invite <code> --revoked-invite <revoked code>
-node conformance/run.mjs https://script.google.com/macros/s/<id>/exec --relaxed-headers
 ```
 
-It creates a few mailboxes with fresh random ids, which expire within a day. The Worker relay opens mailboxes only
-with an invite code (see "Invite codes" below), so give it one; the Apps Script relay takes no invites. Cases that need a moving clock run only
-in the app's own tests.
+It creates a few mailboxes with fresh random ids, which expire within a day. The relay opens mailboxes only
+with an invite code (see "Invite codes" below), so give it one. Cases that need a moving clock run only in the app's
+own tests.
 
-For local work, `npm run dev` in `worker/` serves the Worker on port 8787 with a local D1, and
-`node apps-script/local-harness.mjs` serves `Code.gs` on port 8788 with in-memory stand-ins for Drive.
+For local work, `npm run dev` in `worker/` serves the Worker on port 8787 with a local D1.
 
-## Mountain weather (Cloudflare Workers only)
+## Mountain weather
 
 The Worker also serves the app's trip plan weather: `GET /weather/v1/mountain/{pointId}` returns one point of the
-Central Weather Administration's one-week mountain forecast (open data `F-B0053-033`). The app always asks the
-project's own relay for weather, so a self-hosted relay does not need this. To turn it on for your own Worker:
+Central Weather Administration's one-week mountain forecast (open data `F-B0053-033`). The app
+asks the relay its user has set, so a Worker needs the key below to offer this forecast; without it the app uses its
+other sources. To turn it on for your own Worker:
 
 1. Register at <https://opendata.cwa.gov.tw/> (a free general member account) and copy the authorization key.
 2. In `worker/`: `npx wrangler secret put CWA_KEY` and paste the key, then
@@ -103,7 +91,7 @@ For local work, `node conformance/fake-cwa.mjs` stands in for CWA on port 8799; 
 `node conformance/run.mjs http://localhost:8787 --cases weather-cases.json`. `node --test test/weather.test.mjs
 test/rain-map.test.mjs` in `worker/` runs the unit tests.
 
-## Invite codes (Cloudflare Workers only)
+## Invite codes
 
 A new mailbox comes into being only with a valid invite code: the leader's app opens it with `POST /v1/m/<id>` when
 reports are turned on and whenever the plan is shared, and the leader's own reports carry the code too. Members and
@@ -111,7 +99,7 @@ people at home need no code: reports to an open mailbox and every read never loo
 in the plan file. Revoking a code stops it opening new mailboxes and making links; open mailboxes and links keep
 working until they expire. Codes are managed with the commands under "Plan links" below.
 
-## Plan links (Cloudflare Workers only)
+## Plan links
 
 A plan's owner can share a link instead of a file. The app seals the plan with a key that lives only after the `#` of
 the link, so the relay keeps a random id, sealed bytes, a version and an expiry; `GET /p/<id>` serves a static page
@@ -119,8 +107,7 @@ with an "Open in the app" button and never looks the id up. The endpoints, limit
 contract `specs/plan-share-links-2026-12-10/contracts/plan-link-v1.md`. Reading needs nothing; **creating a link
 needs an invite code** you hand out, so a public relay is not a free file host.
 
-Apply migration `0004_plan_links.sql` with the command above, then manage invite codes with D1. The relay stores only
-the SHA-256 of each code:
+Run these in `worker/`, after `npm install` and `npx wrangler login`. The relay stores only the SHA-256 of each code:
 
 ```sh
 # Create: give the printed code to the person; keep the label to know whose it is.
@@ -145,7 +132,7 @@ Links expire 7 days after the plan's last day, like mailboxes. To check a relay,
 you revoke at once, then run
 `node conformance/run.mjs <relay> --cases plan-link-cases.json --invite <code> --revoked-invite <revoked code>`.
 
-## Pairing inboxes (Cloudflare Workers only)
+## Pairing inboxes
 
 A plan's creator can pair once with a person on their people list, so later plans reach that person's app without a
 new link. The relay keeps one sealed inbox per pairing under a random id (`/v1/r/<id>`), with sealed deliveries that
@@ -189,3 +176,27 @@ delivery. To check a relay, run `node conformance/run.mjs <relay> --cases pairin
 ## License
 
 MIT, see [`LICENSE`](LICENSE).
+
+### In-app invite administration
+
+Set a random lowercase hexadecimal 256-bit value as the Worker secret `RELAY_ADMIN_TOKEN` in the deployment's
+secret settings. To generate a new value locally, use `openssl rand -hex 32`. Use an independent value for each
+deployment and keep it in the operator's credential store. The App's station management prompt accepts that value
+temporarily. Replacing the Worker secret invalidates the previous operator value. Ordinary invite codes continue
+to grant only the existing invite actions and their own quota summary.
+
+Apply the Worker migrations before enabling the management entry. Migration `0007_invite_management_ids` assigns
+existing and future invite records a stable administrative handle. Revocation in the App sets the same
+`revoked_at` field as the operator's SQL procedure above. It preserves existing payloads for their own expiry.
+
+### Managed position-report mailboxes
+
+Migration `0008_managed_mailboxes` adds the bounded opening ledger for the report mailbox v2 routes.
+The newer App selects those routes for new mailboxes on stations advertising `managedMailbox` at `GET /v1/data`.
+It keeps the owner token private to the owner plan and the selected station. Existing mailbox formats continue using
+the v1 routes with the existing expiry and invite rules. Migrating the Worker does not grant management rights over
+mailboxes already stored in the legacy format.
+
+Migration `0009_plan_relay_retirement` keeps the minimum address, token hash and deadline needed to refuse delayed
+writes after plan-wide cleanup. The existing scheduled sweep removes that metadata at its deadline. See the
+app repo's contract `specs/relay-data-management-2026-12-20/contracts/relay-data-v1.md` for operation and upgrade details.

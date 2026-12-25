@@ -63,11 +63,12 @@ const create = async (store, now, { inboxId, invite, token, text }) => {
   const limit = known.inboxLimit ?? PAIRING_LIMITS.defaultInboxesPerInvite;
   if ((await store.liveInboxes(inviteHash, now)) >= limit) return json(429, { error: 'inbox_limit', limit });
   if (existing !== null) await store.removeInbox(inboxId);
-  await store.saveInbox({
+  const created = await store.saveInbox({
     inboxId, inviteHash, tokenHash: await sha256Hex(token), proofHash: post.proofHash, header: post.header,
     // The app asks for the longest life by its own clock; one a little ahead of the relay's still gets it.
     createdAt: now, acceptedAt: null, closedAt: null, lastDeliveryAt: null, expiresAt: Math.min(post.expiresAt, now + PAIRING_LIMITS.maxLifetimeSeconds),
   });
+  if (!created) return refuse((await validInvite(store, inviteHash)) === null ? 401 : 409);
   return json(201, {});
 };
 
@@ -88,7 +89,7 @@ const provenWith = async (store, now, inboxId, post) => {
 const mark = (field) => async (store, now, request) => {
   const { inbox, refusal } = await proven(store, now, request);
   if (refusal) return refusal;
-  if (inbox[field] === null) await store.saveInbox({ ...inbox, [field]: now });
+  if (inbox[field] === null) await store.markInbox(inbox, field, now);
   return done();
 };
 
@@ -106,15 +107,19 @@ const deliver = async (store, now, { inboxId, shareId, invite, token, text }) =>
   const sealed = sealedStatus(post.sealed);
   if (sealed !== null) return refuse(sealed);
   if (typeof invite !== 'string' || invite.length === 0) return refuse(401);
-  if ((await validInvite(store, await sha256Hex(invite))) === null) return refuse(401);
+  const inviteHash = await sha256Hex(invite);
+  if ((await validInvite(store, inviteHash)) === null) return refuse(401);
   const inbox = await liveInbox(store, inboxId, now);
   if (inbox === null) return refuse(404);
   if (inbox.tokenHash !== (await sha256Hex(token))) return refuse(403);
   if ((await validInvite(store, inbox.inviteHash)) === null) return refuse(401);
   if ((await store.bump(`pair-deliver:${inboxId}`, dayOf(now))) > PAIRING_LIMITS.deliveriesPerInboxDay) return refuse(429);
   const replaced = (await store.deliveriesOf(inboxId)).some((row) => row.shareId === shareId);
-  await store.saveDelivery({ inboxId, shareId, sealed: post.sealed, createdAt: now, readAt: null });
-  await store.saveInbox({ ...inbox, lastDeliveryAt: now, expiresAt: now + PAIRING_LIMITS.maxLifetimeSeconds });
+  const saved = await store.saveDelivery({ inboxId, shareId, sealed: post.sealed, createdAt: now, readAt: null }, inbox, inviteHash);
+  if (!saved) {
+    if ((await validInvite(store, inviteHash)) === null || (await validInvite(store, inbox.inviteHash)) === null) return refuse(401);
+    return refuse(410);
+  }
   return json(replaced ? 200 : 201, {});
 };
 
@@ -155,7 +160,7 @@ const describe = async (store, now, { inboxId, writeToken }) => {
   const deliveries = (await store.deliveriesOf(inboxId)).map((row) => ({
     shareId: row.shareId, readAt: row.readAt, reply: row.reply ?? null, repliedAt: row.repliedAt ?? null,
   }));
-  return { inboxId, state: 'live', acceptedAt: inbox.acceptedAt, closedAt: inbox.closedAt, expiresAt: inbox.expiresAt, deliveries };
+  return { inboxId, state: 'live', acceptedAt: inbox.acceptedAt, closedAt: inbox.closedAt, expiresAt: inbox.expiresAt, lastDeliveryAt: inbox.lastDeliveryAt, deliveries };
 };
 
 const status = async (store, now, { text }) => {
@@ -177,6 +182,11 @@ const remove = async (store, now, { inboxId, token }) => {
   return done();
 };
 
+const deleteDelivery = async (store, now, { inboxId, shareId, token, retireDelivery }) => {
+  if (!isId(inboxId) || !isId(shareId) || !isSecret(token)) return refuse(400);
+  return (await store.removeDelivery(inboxId, shareId, await sha256Hex(token), retireDelivery, now)) ? done() : refuse(403);
+};
+
 const ACTIONS = {
   create,
   deliver,
@@ -184,6 +194,7 @@ const ACTIONS = {
   read,
   status,
   delete: remove,
+  deleteDelivery,
   accept: mark('acceptedAt'),
   close: mark('closedAt'),
 };
@@ -212,14 +223,17 @@ export const d1PairingStore = (db) => ({
   liveInboxes: async (inviteHash, now) => (await db.prepare(
     'SELECT COUNT(*) AS count FROM pair_inboxes WHERE invite_hash = ? AND expires_at > ? AND closed_at IS NULL',
   ).bind(inviteHash, now).first()).count,
-  saveInbox: async (row) => {
-    await db.prepare(`INSERT INTO pair_inboxes (inbox_id, invite_hash, token_hash, proof_hash, header, created_at, accepted_at, closed_at,
-        last_delivery_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT (inbox_id) DO UPDATE SET invite_hash = excluded.invite_hash, token_hash = excluded.token_hash,
-      proof_hash = excluded.proof_hash, header = excluded.header, created_at = excluded.created_at, accepted_at = excluded.accepted_at,
-      closed_at = excluded.closed_at, last_delivery_at = excluded.last_delivery_at, expires_at = excluded.expires_at`)
-      .bind(row.inboxId, row.inviteHash, row.tokenHash, row.proofHash, row.header, row.createdAt, row.acceptedAt, row.closedAt,
-        row.lastDeliveryAt, row.expiresAt).run();
+  saveInbox: async (row) => (await db.prepare(`INSERT INTO pair_inboxes (inbox_id, invite_hash, token_hash, proof_hash, header, created_at,
+      accepted_at, closed_at, last_delivery_at, expires_at)
+    SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+    ON CONFLICT (inbox_id) DO NOTHING RETURNING inbox_id`)
+    .bind(row.inboxId, row.inviteHash, row.tokenHash, row.proofHash, row.header, row.createdAt, row.acceptedAt,
+      row.closedAt, row.lastDeliveryAt, row.expiresAt, row.inviteHash).first()) !== null,
+  markInbox: async (inbox, field, now) => {
+    const column = field === 'acceptedAt' ? 'accepted_at' : 'closed_at';
+    await db.prepare(`UPDATE pair_inboxes SET ${column} = ?
+      WHERE inbox_id = ? AND proof_hash = ? AND token_hash = ? AND expires_at > ? AND ${column} IS NULL`)
+      .bind(now, inbox.inboxId, inbox.proofHash, inbox.tokenHash, now).run();
   },
   deliveriesOf: async (inboxId) => (await db.prepare(
     'SELECT share_id, sealed, created_at, read_at, reply, replied_at FROM pair_deliveries WHERE inbox_id = ? ORDER BY created_at, share_id',
@@ -227,10 +241,27 @@ export const d1PairingStore = (db) => ({
     inboxId, shareId: row.share_id, sealed: row.sealed, createdAt: row.created_at, readAt: row.read_at, reply: row.reply,
     repliedAt: row.replied_at,
   })),
-  saveDelivery: async (row) => {
-    await db.prepare(`INSERT INTO pair_deliveries (inbox_id, share_id, sealed, created_at, read_at) VALUES (?, ?, ?, ?, ?)
-      ON CONFLICT (inbox_id, share_id) DO UPDATE SET sealed = excluded.sealed, created_at = excluded.created_at, read_at = excluded.read_at`)
-      .bind(row.inboxId, row.shareId, row.sealed, row.createdAt, row.readAt).run();
+  saveDelivery: async (row, inbox, inviteHash) => {
+    const [saved] = await db.batch([
+      db.prepare(`INSERT INTO pair_deliveries (inbox_id, share_id, sealed, created_at, read_at)
+        SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM pair_inboxes
+          WHERE inbox_id = ? AND token_hash = ? AND invite_hash = ? AND expires_at > ? AND closed_at IS NULL)
+        AND EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+        AND EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+        AND NOT EXISTS (SELECT 1 FROM retired_pair_deliveries WHERE inbox_id = ? AND share_id = ? AND token_hash = ? AND expires_at > ?)
+        ON CONFLICT (inbox_id, share_id) DO UPDATE SET sealed = excluded.sealed, created_at = excluded.created_at, read_at = excluded.read_at
+        RETURNING share_id`).bind(row.inboxId, row.shareId, row.sealed, row.createdAt, row.readAt,
+        row.inboxId, inbox.tokenHash, inbox.inviteHash, row.createdAt, inbox.inviteHash, inviteHash,
+        row.inboxId, row.shareId, inbox.tokenHash, row.createdAt),
+      db.prepare(`UPDATE pair_inboxes SET last_delivery_at = MAX(COALESCE(last_delivery_at, 0), ?), expires_at = MAX(expires_at, ?)
+        WHERE inbox_id = ? AND token_hash = ? AND closed_at IS NULL AND expires_at > ?
+          AND EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+          AND EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+          AND EXISTS (SELECT 1 FROM pair_deliveries WHERE inbox_id = ? AND share_id = ? AND created_at = ? AND sealed = ?)`)
+        .bind(row.createdAt, row.createdAt + PAIRING_LIMITS.maxLifetimeSeconds, row.inboxId, inbox.tokenHash, row.createdAt, inbox.inviteHash, inviteHash,
+          row.inboxId, row.shareId, row.createdAt, row.sealed),
+    ]);
+    return saved.results.length > 0;
   },
   saveReply: async (inboxId, shareId, value, repliedAt) => {
     await db.prepare('UPDATE pair_deliveries SET reply = ?, replied_at = ? WHERE inbox_id = ? AND share_id = ?')
@@ -240,6 +271,19 @@ export const d1PairingStore = (db) => ({
     await db.batch(unread.map(({ shareId, sealed }) => db.prepare(
       'UPDATE pair_deliveries SET read_at = ? WHERE inbox_id = ? AND share_id = ? AND sealed = ? AND read_at IS NULL',
     ).bind(now, inboxId, shareId, sealed)));
+  },
+  removeDelivery: async (inboxId, shareId, tokenHash, retire, now) => {
+    const fence = retire ? [db.prepare(`INSERT INTO retired_pair_deliveries (inbox_id, share_id, token_hash, expires_at)
+      SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM pair_inboxes WHERE inbox_id = ? AND token_hash = ?)
+      ON CONFLICT (inbox_id, share_id, token_hash) DO NOTHING`)
+      .bind(inboxId, shareId, tokenHash, now + PAIRING_LIMITS.maxLifetimeSeconds, inboxId, tokenHash)] : [];
+    const [inbox] = await db.batch([
+      db.prepare('SELECT token_hash FROM pair_inboxes WHERE inbox_id = ?').bind(inboxId),
+      ...fence,
+      db.prepare(`DELETE FROM pair_deliveries WHERE inbox_id = ? AND share_id = ?
+        AND EXISTS (SELECT 1 FROM pair_inboxes WHERE inbox_id = ? AND token_hash = ?)`).bind(inboxId, shareId, inboxId, tokenHash),
+    ]);
+    return inbox.results.length === 0 || inbox.results[0].token_hash === tokenHash;
   },
   removeInbox: async (inboxId) => {
     await db.batch([
@@ -254,6 +298,7 @@ export const d1PairingStore = (db) => ({
     await db.batch([
       db.prepare('DELETE FROM pair_deliveries WHERE inbox_id IN (SELECT inbox_id FROM pair_inboxes WHERE expires_at <= ?)').bind(now),
       db.prepare('DELETE FROM pair_inboxes WHERE expires_at <= ?').bind(now),
+      db.prepare('DELETE FROM retired_pair_deliveries WHERE expires_at <= ?').bind(now),
     ]);
   },
 });

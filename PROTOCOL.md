@@ -61,7 +61,7 @@ Encoded with `JsonObject.toString()` (RoboVM lacks `Long.compareUnsigned`, CLAUD
 
 ## 5. Relay protocol
 
-Only `GET` and `POST` (Google Apps Script web apps have no `PUT`). Every refusal carries the body `{"error": <status>}`; a relay that cannot set HTTP statuses (Apps Script always answers 200) sends that body with 200, and clients treat a 2xx whose body is an object with an integer `error` as that status. Clients follow `302`/`303` with `GET` (Apps Script answers `POST` with a redirect). `{base}` is the plan's `relayUrl`, with no trailing slash. Apps Script receives the rest of the path in `e.pathInfo`.
+Only `GET` and `POST`. Every refusal carries the body `{"error": <status>}`; a relay that cannot set HTTP statuses sends that body with 200, and clients treat a 2xx whose body is an object with an integer `error` as that status. Clients follow `302`/`303` with `GET`. `{base}` is the plan's `relayUrl`, with no trailing slash.
 
 | Request | Body | Success |
 |---|---|---|
@@ -74,8 +74,9 @@ Relay semantics:
 
 - A `state` item replaces the stored state of that device. A `chunk` item is stored under `(epoch, seq)`; the same key overwrites.
 - When an item's `epoch` is greater than the device's stored epoch, the relay deletes that device's older chunks and older state. An item whose `epoch` is lower than the stored one is ignored (the request still succeeds).
+- So a device never sends an epoch lower than one it has sent (2026-12-23, guardian chain review #1): a report the relay ignores still answers `200`. When the recorded day falls below the last sent epoch (a removed day boundary, a discarded multi-day recording), the client keeps the difference in `epochOffset` and adds it to every later recorded day, so later days still open a new epoch and keep within the per-epoch limits.
 - Envelope checks (`400`): `v` is 1; `kind` is `state` or `chunk`; `epoch` ≥ 0; `seq` is 0 for `state` and ≥ 1 for `chunk`; `n` and `c` are non-empty base64url; ids have the §1 lengths; `items` is a non-empty array; `expiresAt` is an integer.
-- Invites (Cloudflare Worker relay only, plan-share-links FR-PSL-016): a mailbox comes into being only with a valid invite. `POST {base}/v1/m/{mailboxId}` opens it (or extends its expiry, same clamp and largest-value rule as below) and answers `401` when the invite is missing, unknown or revoked. A report `POST` to a mailbox that does not exist (or has expired) creates it only when it carries a valid `Authorization: Invite <code>`, otherwise `401`; a report to an existing mailbox and every `GET` never look at an invite. The invite is never written into the mailbox, so a revoked invite leaves open mailboxes working until they expire. The Apps Script relay ignores invites and answers the open path with `404`; clients treat that as "nothing to open".
+- Invites (plan-share-links FR-PSL-016): a mailbox comes into being only with a valid invite. `POST {base}/v1/m/{mailboxId}` opens it (or extends its expiry, same clamp and largest-value rule as below) and answers `401` when the invite is missing, unknown or revoked. A report `POST` to a mailbox that does not exist (or has expired) creates it only when it carries a valid `Authorization: Invite <code>`, otherwise `401`; a report to an existing mailbox and every `GET` never look at an invite. The invite is never written into the mailbox, so a revoked invite leaves open mailboxes working until they expire. A relay without invites answers the open path with `404`; clients treat that as "nothing to open".
 - Any other path or method is `404`.
 - `receivedAt` is the relay's clock when the `POST` was accepted.
 - `expiresAt` is clamped to `now + 60 days`; the mailbox keeps the largest value seen. Expired mailboxes are deleted by a scheduled job at least daily, and are treated as unknown before deletion.
@@ -104,7 +105,9 @@ Limits (the relay enforces them; the client stays inside them):
 | `OK` | `2xx` with a valid body | acknowledge chunk, record `lastSuccessAt` |
 | `NETWORK` | connect failure, DNS failure, timeout (connect 10 s, total 30 s), TLS failure | exponential backoff (§8) |
 | `SERVICE` | `429`, any `5xx`, a `2xx` whose body does not parse, and every status not listed in this table (for example a Cloudflare 1027 page or a `403` from a proxy) | wait 60 min, show "report service unavailable" |
-| `REJECTED` | exactly `400`, `404`, `410`, `413` | stop automatic reports for this plan, keep manual off too, show the reason |
+| `REJECTED` | exactly `400`, `404`, `410`, `413` | stop automatic reports for this plan, keep manual off too, show the reason. The stop is kept with the `expiresAt` it was given for (`rejectedExpiresAt`) and lifts when the plan's expiry moves later, for example after a new start date (2026-12-23, guardian chain review #10) |
+
+A managed mailbox (relay-data-v1) that its owner has not opened yet answers `409` to a report and to a read. The leader's own phone then opens it with its invite and repeats the request at once, so turning reports on or changing the key during a recording does not cost the first report the 60-minute wait. When the opening fails, or on a member's phone, `409` stays `SERVICE` (2026-12-23).
 
 The recording itself is never affected by any outcome.
 

@@ -1,10 +1,10 @@
 // pairing-v1 against an in-memory store and SQLite. Run: node --test test/*.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
 import { PAIRING_LIMITS, d1PairingStore, servePairing, sweepPairing } from '../src/pairing.js';
 import { sha256Hex } from '../src/plan-links.js';
+import worker from '../src/index.js';
+import { migratedRelayDatabase } from './relay-database.mjs';
 
 const DAY = 86_400;
 const T0 = 20_000 * DAY + 3_600;
@@ -21,13 +21,21 @@ const memoryStore = (invites = {}) => {
     inbox: async (inboxId) => inboxes.get(inboxId) ?? null,
     liveInboxes: async (inviteHash, now) =>
       [...inboxes.values()].filter((row) => row.inviteHash === inviteHash && row.expiresAt > now && row.closedAt === null).length,
-    saveInbox: async (row) => { inboxes.set(row.inboxId, row); },
+    saveInbox: async (row) => { inboxes.set(row.inboxId, row); return true; },
+    markInbox: async (inbox, field, now) => {
+      const current = inboxes.get(inbox.inboxId);
+      if (current?.[field] === null && current.proofHash === inbox.proofHash) {
+        inboxes.set(inbox.inboxId, { ...current, [field]: now });
+      }
+    },
     deliveriesOf: async (inboxId) => [...(deliveries.get(inboxId) ?? new Map()).values()].sort((a, b) => a.createdAt - b.createdAt),
-    saveDelivery: async (row) => {
+    saveDelivery: async (row, inbox) => {
       const of = deliveries.get(row.inboxId) ?? new Map();
       const current = of.get(row.shareId);
       of.set(row.shareId, { ...row, reply: current?.reply ?? null, repliedAt: current?.repliedAt ?? null });
       deliveries.set(row.inboxId, of);
+      inboxes.set(row.inboxId, { ...inbox, lastDeliveryAt: row.createdAt, expiresAt: row.createdAt + PAIRING_LIMITS.maxLifetimeSeconds });
+      return true;
     },
     saveReply: async (inboxId, shareId, reply, repliedAt) => {
       const of = deliveries.get(inboxId);
@@ -177,27 +185,55 @@ test('delivering the same share again replaces it, a new share adds one', async 
   assert.deepEqual(body(await read(store, T0 + 40)).deliveries.map((d) => [d.shareId, d.sealed]), [[SHARE, 'c2Vjb25k'], [SHARE2, 'dGhpcmQ']]);
 });
 
-const sqliteStore = async (testContext) => {
-  const sqlite = new DatabaseSync(':memory:');
-  testContext.after(() => sqlite.close());
-  ['0004_plan_links.sql', '0005_pairing.sql', '0006_pair_replies.sql'].forEach((migration) => {
-    sqlite.exec(readFileSync(new URL(`../migrations/${migration}`, import.meta.url), 'utf8'));
-  });
-  sqlite.prepare('INSERT INTO invites (code_hash, created_at) VALUES (?, ?)').run(await sha256Hex(CODE), T0);
-  return d1PairingStore({
-    prepare: (sql) => ({
-      bind: (...args) => {
-        const statement = sqlite.prepare(sql);
-        return {
-          first: async () => statement.get(...args) ?? null,
-          all: async () => ({ results: statement.all(...args) }),
-          run: async () => statement.run(...args),
-        };
-      },
-    }),
-    batch: async (statements) => Promise.all(statements.map((statement) => statement.run())),
-  });
+const sqliteDatabase = async (testContext) => {
+  const database = migratedRelayDatabase(testContext);
+  await database.prepare('INSERT INTO invites (code_hash, created_at) VALUES (?, ?)').bind(await sha256Hex(CODE), T0).run();
+  return database;
 };
+
+const sqliteStore = async (testContext) => d1PairingStore(await sqliteDatabase(testContext));
+
+const deleteDeliveryRoute = (database, { inboxId = INBOX, shareId = SHARE, token = TOKEN } = {}) => {
+  const headers = token === null ? {} : { 'x-write-token': token };
+  const request = new Request(`https://relay.example/v1/r/${inboxId}/d/${shareId}`, { method: 'DELETE', headers });
+  return worker.fetch(request, { DB: database });
+};
+
+test('deleting a delivery keeps the other plans and recipients and removes its reply', async (testContext) => {
+  const database = await sqliteDatabase(testContext);
+  const store = d1PairingStore(database);
+  const now = Math.floor(Date.now() / 1000);
+  const secondInbox = inboxN(2);
+  assert.equal((await create(store, now)).status, 201);
+  assert.equal((await create(store, now, { inboxId: secondInbox, token: OTHER_TOKEN })).status, 201);
+  assert.equal((await deliver(store, now)).status, 201);
+  assert.equal((await deliver(store, now, { shareId: SHARE2 })).status, 201);
+  assert.equal((await deliver(store, now, { inboxId: secondInbox, token: OTHER_TOKEN })).status, 201);
+  assert.equal((await reply(store, now)).status, 204);
+
+  assert.equal((await deleteDeliveryRoute(database)).status, 204);
+  assert.equal((await deleteDeliveryRoute(database)).status, 204);
+  assert.equal((await reply(store, now)).status, 404);
+  assert.deepEqual(body(await read(store, now)).deliveries.map((row) => row.shareId), [SHARE2]);
+  assert.deepEqual(body(await read(store, now, { inboxId: secondInbox })).deliveries.map((row) => row.shareId), [SHARE]);
+});
+
+test('deleting a delivery requires the inbox write token and accepts a closed inbox', async (testContext) => {
+  const database = await sqliteDatabase(testContext);
+  const store = d1PairingStore(database);
+  const now = Math.floor(Date.now() / 1000);
+  assert.equal((await create(store, now)).status, 201);
+  assert.equal((await deliver(store, now)).status, 201);
+  assert.equal((await prove(store, now, 'close')).status, 204);
+  const query = [{ inboxId: INBOX, writeToken: TOKEN }];
+  const before = body(await status(store, now, query)).inboxes[0];
+
+  assert.equal((await deleteDeliveryRoute(database, { token: null })).status, 400);
+  assert.equal((await deleteDeliveryRoute(database, { token: OTHER_TOKEN })).status, 403);
+  assert.deepEqual(body(await status(store, now, query)).inboxes[0], before);
+  assert.equal((await deleteDeliveryRoute(database)).status, 204);
+  assert.deepEqual(body(await status(store, now, query)).inboxes[0], { ...before, deliveries: [] });
+});
 
 test('reading the old sealed delivery does not mark a concurrent replacement read', async (testContext) => {
   const store = await sqliteStore(testContext);
@@ -298,7 +334,7 @@ test('status tells the creator when the inbox was accepted, closed and each deli
   assert.equal(result.status, 200);
   assert.deepEqual(body(result), {
     inboxes: [{
-      inboxId: INBOX, state: 'live', acceptedAt: T0 + 30, closedAt: null, expiresAt: T0 + 50 + 180 * DAY,
+      inboxId: INBOX, state: 'live', acceptedAt: T0 + 30, closedAt: null, expiresAt: T0 + 50 + 180 * DAY, lastDeliveryAt: T0 + 50,
       deliveries: [{ shareId: SHARE, readAt: T0 + 40, reply: null, repliedAt: null }, { shareId: SHARE2, readAt: null, reply: null, repliedAt: null }],
     }],
   });

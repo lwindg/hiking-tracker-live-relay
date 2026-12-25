@@ -2,6 +2,7 @@
 // code and the write token. Kept free of Cloudflare APIs except in d1PlanLinkStore, so the rules run under node --test.
 
 const DAY_SECONDS = 86_400;
+const MAX_PREUPLOAD_RETIREMENTS = 4_096;
 
 export const PLAN_LINK_LIMITS = Object.freeze({
   sealedChars: Math.ceil((1_048_576 * 4) / 3),
@@ -69,20 +70,24 @@ const upload = async (store, now, { shareId, invite, token, text }) => {
   const inviteHash = await sha256Hex(invite);
   if (!(await validInvite(store, inviteHash))) return refuse(401);
   const tokenHash = await sha256Hex(token);
+  if (await store.retired(shareId, tokenHash, now)) return refuse(410);
   const existing = await liveLink(store, shareId, now);
   const row = { shareId, tokenHash, version: post.version, sealed: post.sealed, expiresAt: post.expiresAt, updatedAt: now };
+  const save = async (ownerInvite, status) => {
+    if (await store.save({ ...row, inviteHash: ownerInvite }, inviteHash)) return json(status, { version: post.version });
+    if (!(await validInvite(store, inviteHash)) || !(await validInvite(store, ownerInvite))) return refuse(401);
+    return refuse(await store.retired(shareId, tokenHash, now) ? 410 : 409);
+  };
   if (existing !== null) {
     if (existing.tokenHash !== tokenHash) return refuse(403);
     if (!(await validInvite(store, existing.inviteHash))) return refuse(401);
     if (post.version <= existing.version) return refuse(409);
     if ((await store.bump(`update:${shareId}`, dayOf(now))) > PLAN_LINK_LIMITS.updatesPerLinkDay) return refuse(429);
-    await store.save({ ...row, inviteHash: existing.inviteHash });
-    return json(200, { version: post.version });
+    return save(existing.inviteHash, 200);
   }
   if ((await store.activeLinks(inviteHash, now)) >= PLAN_LINK_LIMITS.activeLinksPerInvite) return refuse(429);
   if ((await store.bump(`create:${inviteHash}`, dayOf(now))) > PLAN_LINK_LIMITS.createsPerInviteDay) return refuse(429);
-  await store.save({ ...row, inviteHash });
-  return json(201, { version: post.version });
+  return save(inviteHash, 201);
 };
 
 const read = async (store, now, { shareId, have }) => {
@@ -97,11 +102,8 @@ const read = async (store, now, { shareId, have }) => {
 
 const remove = async (store, now, { shareId, token }) => {
   if (!isShareId(shareId) || !isWriteToken(token)) return refuse(400);
-  const link = await store.link(shareId);
-  if (link === null) return { status: 204, body: null, headers: {} };
-  if (link.tokenHash !== (await sha256Hex(token)) && link.expiresAt > now) return refuse(403);
-  await store.remove(shareId);
-  return { status: 204, body: null, headers: {} };
+  const status = await store.retire(shareId, await sha256Hex(token), now);
+  return status === 204 ? { status, body: null, headers: {} } : refuse(status);
 };
 
 /** request: { method, shareId, have?, invite?, token?, text? }; answers { status, body (string or null), headers }. */
@@ -132,17 +134,42 @@ export const d1PlanLinkStore = (db) => ({
   bump: async (key, day) => (await db.prepare(`INSERT INTO plan_link_counters (key, day, count) VALUES (?, ?, 1)
       ON CONFLICT (key) DO UPDATE SET count = CASE WHEN plan_link_counters.day = excluded.day THEN plan_link_counters.count + 1 ELSE 1 END,
       day = excluded.day RETURNING count`).bind(key, day).first()).count,
-  save: async (row) => {
-    await db.prepare(`INSERT INTO plan_links (share_id, invite_hash, token_hash, version, sealed, expires_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT (share_id) DO UPDATE SET invite_hash = excluded.invite_hash, token_hash = excluded.token_hash, version = excluded.version,
-      sealed = excluded.sealed, expires_at = excluded.expires_at, updated_at = excluded.updated_at`)
-      .bind(row.shareId, row.inviteHash, row.tokenHash, row.version, row.sealed, row.expiresAt, row.updatedAt).run();
+  retired: async (shareId, tokenHash, now) => (await db.prepare(
+    'SELECT 1 FROM retired_plan_links WHERE share_id = ? AND token_hash = ? AND expires_at > ?',
+  ).bind(shareId, tokenHash, now).first()) !== null,
+  save: async (row, inviteHash) => (await db.prepare(`INSERT INTO plan_links (share_id, invite_hash, token_hash, version, sealed, expires_at, updated_at)
+    SELECT ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (
+      SELECT 1 FROM retired_plan_links WHERE share_id = ? AND token_hash = ? AND expires_at > ?
+    ) AND EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+      AND EXISTS (SELECT 1 FROM invites WHERE code_hash = ? AND revoked_at IS NULL)
+    ON CONFLICT (share_id) DO UPDATE SET invite_hash = excluded.invite_hash, token_hash = excluded.token_hash,
+      version = excluded.version, sealed = excluded.sealed, expires_at = excluded.expires_at, updated_at = excluded.updated_at
+    WHERE plan_links.expires_at <= excluded.updated_at OR
+      (plan_links.token_hash = excluded.token_hash AND plan_links.version < excluded.version)
+    RETURNING share_id`).bind(row.shareId, row.inviteHash, row.tokenHash, row.version, row.sealed, row.expiresAt, row.updatedAt,
+    row.shareId, row.tokenHash, row.updatedAt, row.inviteHash, inviteHash).first()) !== null,
+  retire: async (id, tokenHash, now) => {
+    const [conflict, , , retired] = await db.batch([
+      db.prepare('SELECT 1 FROM plan_links WHERE share_id = ? AND token_hash <> ? AND expires_at > ?').bind(id, tokenHash, now),
+      db.prepare(`INSERT INTO retired_plan_links (share_id, token_hash, expires_at, preupload_retirement)
+        SELECT ?, ?, ?, NOT EXISTS (SELECT 1 FROM plan_links WHERE share_id = ? AND token_hash = ?)
+        WHERE NOT EXISTS (SELECT 1 FROM plan_links WHERE share_id = ? AND token_hash <> ? AND expires_at > ?)
+        AND (EXISTS (SELECT 1 FROM plan_links WHERE share_id = ? AND token_hash = ?)
+          OR (SELECT COUNT(*) FROM (SELECT 1 FROM retired_plan_links WHERE preupload_retirement = 1 AND expires_at > ? LIMIT ?)) < ?)
+        ON CONFLICT (share_id, token_hash) DO NOTHING`).bind(id, tokenHash, now + PLAN_LINK_LIMITS.maxLifetimeSeconds,
+        id, tokenHash, id, tokenHash, now, id, tokenHash, now, MAX_PREUPLOAD_RETIREMENTS, MAX_PREUPLOAD_RETIREMENTS),
+      db.prepare(`DELETE FROM plan_links WHERE share_id = ? AND (token_hash = ? OR expires_at <= ?)
+        AND EXISTS (SELECT 1 FROM retired_plan_links WHERE share_id = ? AND token_hash = ?)`).bind(id, tokenHash, now, id, tokenHash),
+      db.prepare('SELECT 1 FROM retired_plan_links WHERE share_id = ? AND token_hash = ?').bind(id, tokenHash),
+    ]);
+    if (conflict.results.length) return 403;
+    return retired.results.length ? 204 : 429;
   },
-  remove: async (shareId) => { await db.prepare('DELETE FROM plan_links WHERE share_id = ?').bind(shareId).run(); },
   sweep: async (now, day) => {
     await db.batch([
       db.prepare('DELETE FROM plan_links WHERE expires_at <= ?').bind(now),
       db.prepare('DELETE FROM plan_link_counters WHERE day < ?').bind(day),
+      db.prepare('DELETE FROM retired_plan_links WHERE expires_at <= ?').bind(now),
     ]);
   },
 });

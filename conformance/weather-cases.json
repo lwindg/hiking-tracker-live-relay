@@ -1,5 +1,5 @@
 {
-  "about": "Trip plan weather relay conformance (weather-relay-v1 §2, weather-relay-township §1). Worker only: Apps Script has no weather route. Run with node run.mjs <baseUrl> --cases weather-cases.json against a Worker whose CWA_BASE points at fake-cwa.mjs and whose CWA_KEY is test-key.",
+  "about": "Trip plan weather relay conformance (weather-relay-v1 §2, weather-relay-township §1). Run with node run.mjs <baseUrl> --cases weather-cases.json against a Worker whose CWA_BASE points at fake-cwa.mjs and whose CWA_KEY is test-key.",
   "cases": [
     {
       "name": "a point returns the CWA envelope with only that location",

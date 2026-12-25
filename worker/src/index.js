@@ -3,6 +3,8 @@ import { LIMITS, clampExpiry, emptyDevice, isMailboxId, isShortId, merge, readPo
 import { d1WeatherStore, serveTownshipWeather, serveWeather } from './weather.js';
 import { d1RainMapStore, serveRainMap } from './rain-map.js';
 import { acceptsInvite, d1PlanLinkStore, landingPage, servePlanLink, sweepPlanLinks } from './plan-links.js';
+import { managedMailboxAddress, managedMailboxMissing, managedMailboxResponse, manageMailbox } from './managed-mailboxes.js';
+import { relayData } from './relay-data.js';
 import { d1PairingStore, servePairing, sweepPairing } from './pairing.js';
 
 const CWA_BASE = 'https://opendata.cwa.gov.tw';
@@ -34,42 +36,79 @@ const liveMailbox = async (db, mailboxId, now) => {
   return null;
 };
 
+const readManagedMailbox = async (db, mailboxId, now) => {
+  if (!managedMailboxAddress(mailboxId)) return managedMailboxResponse(400);
+  const { results } = await db.prepare(`SELECT m.expires_at, d.slot_id, d.device_id, d.received_at, d.state, d.chunks,
+    EXISTS (SELECT 1 FROM managed_mailbox_openings WHERE mailbox_id = address.id) AS used
+    FROM (SELECT ? AS id) address
+    LEFT JOIN mailboxes m ON m.mailbox_id = address.id AND m.expires_at > ?
+    LEFT JOIN devices d ON d.mailbox_id = m.mailbox_id`).bind(mailboxId, now).all();
+  if (results[0].expires_at === null) return managedMailboxResponse(managedMailboxMissing(mailboxId, now, results[0].used));
+  return managedMailboxResponse(200, { devices: results.filter((row) => row.device_id !== null).map(readDevice) });
+};
+
+const readDevice = (row) => ({
+  slotId: row.slot_id,
+  deviceId: row.device_id,
+  receivedAt: row.received_at,
+  state: row.state === null ? null : JSON.parse(row.state),
+  chunks: sortedChunks(JSON.parse(row.chunks)),
+});
+
 const read = async (db, mailboxId, now) => {
   if (!isMailboxId(mailboxId)) return refuse(400);
   const mailbox = await liveMailbox(db, mailboxId, now);
   const rows = mailbox === null ? [] : (await db
     .prepare('SELECT slot_id, device_id, received_at, state, chunks FROM devices WHERE mailbox_id = ?')
     .bind(mailboxId).all()).results;
-  const devices = rows.map((row) => ({
-    slotId: row.slot_id,
-    deviceId: row.device_id,
-    receivedAt: row.received_at,
-    state: row.state === null ? null : JSON.parse(row.state),
-    chunks: sortedChunks(JSON.parse(row.chunks)),
-  }));
+  const devices = rows.map(readDevice);
   return json(200, { devices }, { 'access-control-allow-origin': '*' });
 };
 
-const write = async (db, mailboxId, slotId, deviceId, text, now, invite) => {
-  if (!isMailboxId(mailboxId) || !isShortId(slotId) || !isShortId(deviceId)) return refuse(400);
+const write = async (db, mailboxId, slotId, deviceId, text, now, invite, managed = false) => {
+  const fail = managed ? managedMailboxResponse : refuse;
+  if (!(managed ? managedMailboxAddress(mailboxId) : isMailboxId(mailboxId)) || !isShortId(slotId) || !isShortId(deviceId)) {
+    return fail(400);
+  }
   const post = readPost(text);
-  if (post.status) return refuse(post.status);
-  if (post.expiresAt <= now) return refuse(410);
-  if (tooLarge(post.items)) return refuse(413);
-  const mailbox = await liveMailbox(db, mailboxId, now);
-  if (mailbox === null && !(await acceptsInvite(d1PlanLinkStore(db), invite))) return refuse(401);
+  if (post.status) return fail(post.status);
+  if (post.expiresAt <= now) return fail(410);
+  if (tooLarge(post.items)) return fail(413);
+  const mailbox = managed
+    ? await db.prepare(`SELECT
+      (SELECT expires_at FROM mailboxes WHERE mailbox_id = ? AND expires_at > ?) AS expires_at,
+      EXISTS (SELECT 1 FROM managed_mailbox_openings WHERE mailbox_id = ?) AS used`).bind(mailboxId, now, mailboxId).first()
+    : await liveMailbox(db, mailboxId, now);
+  if (managed && mailbox.expires_at === null) return fail(managedMailboxMissing(mailboxId, now, mailbox.used));
+  if (mailbox === null && !(await acceptsInvite(d1PlanLinkStore(db), invite))) return fail(401);
   const stored = await db
     .prepare('SELECT received_at, epoch, state, chunks FROM devices WHERE mailbox_id = ? AND slot_id = ? AND device_id = ?')
     .bind(mailboxId, slotId, deviceId).first();
-  if (stored !== null && now - stored.received_at < LIMITS.minPostGapSeconds) return refuse(429);
+  if (stored !== null && now - stored.received_at < LIMITS.minPostGapSeconds) return fail(429);
   if (stored === null && mailbox !== null) {
     const { count } = await db.prepare('SELECT COUNT(*) AS count FROM devices WHERE mailbox_id = ?').bind(mailboxId).first();
-    if (count >= LIMITS.devicesPerMailbox) return refuse(413);
+    if (count >= LIMITS.devicesPerMailbox) return fail(413);
   }
   const current = stored === null ? emptyDevice()
     : { epoch: stored.epoch, state: stored.state === null ? null : JSON.parse(stored.state), chunks: JSON.parse(stored.chunks) };
   const next = merge(current, post.items);
-  if (next.status) return refuse(next.status);
+  if (next.status) return fail(next.status);
+  if (managed) {
+    const [updated, active] = await db.batch([
+      db.prepare(`INSERT INTO devices (mailbox_id, slot_id, device_id, received_at, epoch, state, chunks)
+        SELECT ?, ?, ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM mailboxes WHERE mailbox_id = ? AND expires_at > MAX(?, unixepoch()))
+          AND ((SELECT received_at FROM devices WHERE mailbox_id = ? AND slot_id = ? AND device_id = ?) IS ?)
+          AND (? IS NOT NULL OR (SELECT COUNT(*) FROM devices WHERE mailbox_id = ?) < ?)
+        ON CONFLICT (mailbox_id, slot_id, device_id) DO UPDATE SET received_at = excluded.received_at,
+          epoch = excluded.epoch, state = excluded.state, chunks = excluded.chunks
+        RETURNING received_at`).bind(mailboxId, slotId, deviceId, now, next.epoch,
+        next.state === null ? null : JSON.stringify(next.state), JSON.stringify(next.chunks), mailboxId, now,
+        mailboxId, slotId, deviceId, stored?.received_at ?? null, stored?.received_at ?? null, mailboxId, LIMITS.devicesPerMailbox),
+      db.prepare('SELECT 1 FROM mailboxes WHERE mailbox_id = ? AND expires_at > MAX(?, unixepoch())').bind(mailboxId, now),
+    ]);
+    if (updated.results.length) return managedMailboxResponse(200, { receivedAt: now });
+    return fail(active.results.length ? 429 : 410);
+  }
   const expiresAt = Math.max(mailbox === null ? 0 : mailbox.expires_at, clampExpiry(post.expiresAt, now));
   await db.batch([
     saveExpiry(db, mailboxId, expiresAt),
@@ -147,7 +186,10 @@ const pairingAction = (method, parts) => {
   if (parts.length === 3 && parts[2] === 'status') return method === 'POST' ? { action: 'status' } : null;
   if (parts.length === 3) return INBOX_ACTIONS[method] ? { action: INBOX_ACTIONS[method], inboxId: parts[2] } : null;
   if (parts.length === 4 && method === 'POST' && (parts[3] === 'accept' || parts[3] === 'close')) return { action: parts[3], inboxId: parts[2] };
-  if (parts.length === 5 && method === 'PUT' && parts[3] === 'd') return { action: 'deliver', inboxId: parts[2], shareId: parts[4] };
+  if (parts.length === 5 && parts[3] === 'd') {
+    const action = method === 'PUT' ? 'deliver' : method === 'DELETE' ? 'deleteDelivery' : null;
+    return action === null ? null : { action, inboxId: parts[2], shareId: parts[4] };
+  }
   if (parts.length === 6 && method === 'POST' && parts[3] === 'd' && parts[5] === 'reply') return { action: 'reply', inboxId: parts[2], shareId: parts[4] };
   return null;
 };
@@ -155,6 +197,7 @@ const pairingAction = (method, parts) => {
 const pairing = async (env, request, route, now) => {
   const result = await servePairing({ store: d1PairingStore(env.DB), now }, {
     ...route,
+    retireDelivery: request.headers.get('x-retire-delivery') === 'true',
     invite: inviteOf(request),
     token: request.headers.get('x-write-token'),
     text: request.method === 'GET' || request.method === 'DELETE' ? null : await request.text(),
@@ -182,6 +225,20 @@ export default {
   async fetch(request, env) {
     const now = nowSeconds();
     const parts = new URL(request.url).pathname.split('/').slice(1);
+    if (parts[0] === 'v1' && parts[1] === 'data') {
+      const response = await relayData(env.DB, request, parts, now, inviteOf(request), env.RELAY_ADMIN_TOKEN);
+      response.headers.set('x-relay-now', String(now));
+      return response;
+    }
+    if (parts[0] === 'v2' && parts[1] === 'm') {
+      if (parts.length === 3 && request.method === 'GET') return readManagedMailbox(env.DB, parts[2], now);
+      if (parts.length === 3 && (request.method === 'POST' || request.method === 'DELETE')) {
+        return manageMailbox(env.DB, request, parts[2], now, inviteOf(request));
+      }
+      if (parts.length === 5 && request.method === 'POST') {
+        return write(env.DB, parts[2], parts[3], parts[4], await request.text(), now, null, true);
+      }
+    }
     if (request.method === 'GET' && parts.length === 2 && parts[0] === 'v1' && parts[1] === 'health') {
       return json(200, { protocol: 'ht-live', versions: [1] }, { 'access-control-allow-origin': '*' });
     }
@@ -224,6 +281,7 @@ export default {
     await env.DB.batch([
       env.DB.prepare('DELETE FROM devices WHERE mailbox_id IN (SELECT mailbox_id FROM mailboxes WHERE expires_at <= ?)').bind(now),
       env.DB.prepare('DELETE FROM mailboxes WHERE expires_at <= ?').bind(now),
+      env.DB.prepare('DELETE FROM managed_mailbox_openings WHERE opening_deadline <= ?').bind(now),
     ]);
     await sweepPlanLinks(d1PlanLinkStore(env.DB), now);
     await sweepPairing(d1PairingStore(env.DB), now);

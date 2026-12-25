@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Runs live-relay/conformance/cases.json against a relay URL (live-report-v1 §5).
-// Usage: node run.mjs <baseUrl> [--relaxed-headers] [--cases weather-cases.json] [--invite <code> [--revoked-invite <code>]]
-//        e.g. node run.mjs http://localhost:8787 --invite <code>   (the Worker relay needs an invite to open mailboxes)
+// Usage: node run.mjs <baseUrl> [--cases weather-cases.json] [--invite <code> [--revoked-invite <code>]]
+//        e.g. node run.mjs http://localhost:8787 --invite <code>   (the relay needs an invite to open mailboxes)
 //        node run.mjs <baseUrl> --cases plan-link-cases.json --invite <code> [--revoked-invite <code>]   (plan-link-v1)
 //        node run.mjs <baseUrl> --cases pairing-cases.json --invite <code>   (pairing-v1)
 // Exit code 0 only when every case that does not need a virtual clock passes. Each case uses fresh random ids.
@@ -11,19 +11,17 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const base = (process.argv[2] ?? '').replace(/\/$/, '');
-// Apps Script cannot set response headers (live-report-v1 §5); --relaxed-headers skips the header checks for it.
-const relaxedHeaders = process.argv.includes('--relaxed-headers');
 if (!/^https?:\/\/.+/.test(base)) {
   console.error('usage: node run.mjs <baseUrl>');
   process.exit(2);
 }
 
 const option = (name) => (process.argv.includes(name) ? process.argv[process.argv.indexOf(name) + 1] : undefined);
-// Cases list what they need in `requires`; one left out is skipped, e.g. an Apps Script relay has no invites.
+// Cases list what they need in `requires`; one left out is skipped.
 const given = { invite: option('--invite'), revoked: option('--revoked-invite') };
 
 // FR-PSL-016: a mailbox comes into being only with an invite, so with --invite every mailbox POST carries it unless the
-// step sets its own authorization header ("" sends none). The Apps Script relay reads no headers and is run without it.
+// step sets its own authorization header ("" sends none).
 const mailboxInvite = (step) => (given.invite !== undefined && step.method === 'POST' && /^\/v1\/m\//.test(step.path)
   ? { authorization: `Invite ${given.invite}` } : {});
 
@@ -99,7 +97,7 @@ const runCase = async (testCase) => {
       const bodyError = (() => { try { const e = JSON.parse(text).error; return Number.isInteger(e) ? e : undefined; } catch { return undefined; } })();
       const status = response.status >= 200 && response.status < 300 && bodyError !== undefined ? bodyError : response.status;
       if (status !== step.expect.status) fail(`status ${status}, expected ${step.expect.status}`);
-      for (const [name, value] of Object.entries(relaxedHeaders ? {} : step.expect.headers ?? {})) {
+      for (const [name, value] of Object.entries(step.expect.headers ?? {})) {
         if (response.headers.get(name) !== value) fail(`header ${name} = ${response.headers.get(name)}`);
       }
       if (step.expect.bodyIncludes && !step.expect.bodyIncludes.every((part) => text.includes(part))) fail('body lacks an expected part');

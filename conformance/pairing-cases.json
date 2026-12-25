@@ -1,5 +1,5 @@
 {
-  "about": "pairing-v1 relay conformance (specs/plan-recipient-pairing-2026-12-14/contracts/pairing-v1.md §4–5). Run by run.mjs with --cases pairing-cases.json --invite <code>; cases listing `requires` are skipped without it, so an Apps Script relay runs only the 404 case. Placeholders as in plan-link-cases.json plus {inbox}/{inbox2} (16-byte ids), {proof}/{proof2} (32 bytes) and {proofHash} (SHA-256 hex of {proof}). Every inbox a run creates is deleted again. The per-invite inbox limit, the daily limits and expiry need too many requests or a clock and are covered by worker/test/pairing.test.mjs.",
+  "about": "pairing-v1 relay conformance (specs/plan-recipient-pairing-2026-12-14/contracts/pairing-v1.md §4–5). Run by run.mjs with --cases pairing-cases.json --invite <code>; cases listing `requires` are skipped without it, so a run without an invite covers only the 404 case. Placeholders as in plan-link-cases.json plus {inbox}/{inbox2} (16-byte ids), {proof}/{proof2} (32 bytes) and {proofHash} (SHA-256 hex of {proof}). Every inbox a run creates is deleted again. The per-invite inbox limit, the daily limits and expiry need too many requests or a clock and are covered by worker/test/pairing.test.mjs.",
   "cases": [
     {
       "name": "an unknown inbox reads as 404",
